@@ -13,6 +13,11 @@ export const metadata = {
     "Fresh graduate Informatika dengan passion di pengembangan web full-stack dan infrastruktur TI.",
 };
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export default function RootLayout({ children }) {
   return (
     <html

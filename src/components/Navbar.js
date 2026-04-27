@@ -3,6 +3,8 @@
 import { useEffect } from 'react';
 import useLandingNavbarStore from '@/stores/useLandingNavbarStore';
 
+const MOBILE_BREAKPOINT = 860;
+
 export default function Navbar() {
   const scrolled = useLandingNavbarStore((state) => state.scrolled);
   const menuOpen = useLandingNavbarStore((state) => state.menuOpen);
@@ -20,9 +22,10 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
+    onScroll();
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [setScrolled]);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -30,6 +33,29 @@ export default function Navbar() {
       document.body.style.overflow = '';
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > MOBILE_BREAKPOINT) {
+        closeMenu();
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        closeMenu();
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [closeMenu]);
 
   const handleNav = (e, href) => {
     if (!href || href === '#') return;
@@ -65,6 +91,7 @@ export default function Navbar() {
             className={`nav-toggle ${menuOpen ? 'open' : ''}`}
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
             onClick={toggleMenu}
           >
             <span />
@@ -74,7 +101,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      <div className={`nav-mobile-panel ${menuOpen ? 'open' : ''}`}>
+      <div id="mobile-navigation" className={`nav-mobile-panel ${menuOpen ? 'open' : ''}`} aria-hidden={!menuOpen}>
         <div className="nav-mobile-backdrop" onClick={closeMenu} />
         <div className="nav-mobile-menu">
           <div className="nav-mobile-header">
