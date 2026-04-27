@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# My Portofolio
 
-## Getting Started
+Website portofolio pribadi berbasis Next.js dengan landing page publik dan admin CMS untuk mengelola seluruh konten website tanpa mengubah komponen secara manual.
 
-First, run the development server:
+## Ringkasan
+
+Project ini dibuat untuk menampilkan profil, skill, project, experience, contact, dan footer secara dinamis dari MongoDB. Semua konten publik diambil dari data CMS admin, sehingga landing page menjadi output akhir dari data yang diatur lewat panel admin.
+
+## Fitur Utama
+
+- Landing page modern dengan section:
+	- Hero
+	- About
+	- Company logos
+	- Skills
+	- Projects
+	- Experience
+	- Contact
+	- Footer
+- Admin panel untuk mengelola konten tiap section
+- Login admin dengan NextAuth credentials
+- Middleware proteksi route `/admin`
+- Upload gambar untuk About/profile dan logo company
+- Kompres gambar otomatis menggunakan `sharp`
+- Responsive layout untuk desktop dan mobile
+- State UI tertentu dirapikan dengan Zustand
+
+## Tech Stack
+
+- Next.js 16
+- React 19
+- NextAuth
+- MongoDB + Mongoose
+- Tailwind CSS 3.4
+- Zustand
+- Sharp
+- Swiper
+- AOS
+
+## Struktur Halaman
+
+### Public
+
+- `/` : landing page utama
+
+### Admin
+
+- `/admin`
+- `/admin/login`
+- `/admin/hero`
+- `/admin/about`
+- `/admin/skills`
+- `/admin/projects`
+- `/admin/experience`
+- `/admin/contact`
+- `/admin/footer`
+
+## Environment Variables
+
+Buat file `.env.local` dengan isi seperti berikut:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/my-portfolio
+NEXTAUTH_SECRET=your-secret-key
+NEXTAUTH_URL=http://localhost:3000
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=admin123
+```
+
+Keterangan:
+
+- `MONGODB_URI` : koneksi database MongoDB
+- `NEXTAUTH_SECRET` : secret untuk session/auth
+- `NEXTAUTH_URL` : base URL aplikasi
+- `ADMIN_USERNAME` : username login admin
+- `ADMIN_PASSWORD` : password login admin
+
+## Menjalankan Project
+
+Install dependency:
+
+```bash
+npm install
+```
+
+Jalankan mode development:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App akan tersedia di:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Build Production
 
-## Learn More
+Build project:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Jalankan hasil build:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run start
+```
 
-## Deploy on Vercel
+Kalau deploy ke VPS atau server sendiri, urutannya biasanya:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run build
+npm run start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Alur Konten
+
+- Admin login ke `/admin/login`
+- Konten diubah melalui editor admin
+- Data disimpan ke MongoDB
+- Landing page membaca data terbaru dari database
+
+## Upload Gambar
+
+Saat ini upload gambar digunakan pada section About:
+
+- Foto profil
+- Logo perusahaan / organisasi
+
+File upload disimpan ke folder `public/uploads/about` dan dikompres ke format WebP menggunakan `sharp`.
+
+## Catatan Penting
+
+- File `.env.local` tidak boleh di-commit
+- Folder `public/uploads/` sebaiknya tidak di-commit karena merupakan file runtime
+- Jika menjalankan `npm run start`, perubahan kode baru akan terlihat setelah `npm run build` dijalankan ulang
+- Jika menjalankan `npm run dev`, perubahan akan terlihat langsung tanpa build manual
+
+## Status Project
+
+Project ini sudah siap digunakan sebagai:
+
+- personal portfolio website
+- simple content-managed portfolio CMS
+- base project untuk deploy ke Vercel atau VPS
