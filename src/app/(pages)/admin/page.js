@@ -1,3 +1,6 @@
+import { getServerSession } from 'next-auth';
+import { redirect } from 'next/navigation';
+import { authOptions } from '@/lib/auth';
 import { getPortfolioData } from '@/lib/portfolio';
 import Link from 'next/link';
 import AdminPageIntro from './_components/AdminPageIntro';
@@ -6,6 +9,12 @@ import SeedButton from './_components/SeedButton';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard() {
+  const session = await getServerSession(authOptions);
+
+  if (!session) {
+    redirect('/admin/login');
+  }
+
   const { hero, about, projects, skills, experience, contact, footer } = await getPortfolioData();
   const readyCount = [hero?.name || hero?.tagline || hero?.description, about?.name || about?.bio, projects.length > 0, contact?.email || contact?.linkedin || contact?.whatsapp, footer?.copyright || footer?.github || footer?.linkedin].filter(Boolean).length;
   const stats = [
