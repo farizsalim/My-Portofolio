@@ -1,4 +1,10 @@
+"use client";
+
+import useLandingLanguageStore from '@/stores/useLandingLanguageStore';
+import { getLocalizedText } from '@/lib/localization';
+
 export default function Footer({ data = {} }) {
+  const lang = useLandingLanguageStore((state) => state.lang);
   const {
     github = '#',
     linkedin = '#',
@@ -19,7 +25,7 @@ export default function Footer({ data = {} }) {
           <a href={linkedin} aria-label="LinkedIn" {...externalProps}><i className="fab fa-linkedin-in" /></a>
           <a href={instagram} aria-label="Instagram" {...externalProps}><i className="fab fa-instagram" /></a>
         </div>
-        <p>{copyright}</p>
+        <p>{getLocalizedText(copyright, lang, '')}</p>
       </div>
     </footer>
   );

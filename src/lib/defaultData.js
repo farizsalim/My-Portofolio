@@ -2,16 +2,16 @@
 
 export const defaultHero = {
   badge: '',
-  name: '',
-  tagline: '',
-  description: '',
+  name: { id: '', en: '' },
+  tagline: { id: '', en: '' },
+  description: { id: '', en: '' },
   stats: [],
 };
 
 export const defaultAbout = {
-  name: '',
-  title: '',
-  bio: '',
+  name: { id: '', en: '' },
+  title: { id: '', en: '' },
+  bio: { id: '', en: '' },
   photoUrl: '',
   github: '#',
   linkedin: '#',
@@ -30,12 +30,13 @@ export const defaultContact = {
   whatsapp: '',
   email: '',
   linkedin: '',
+  github: '',
 };
 
 export const defaultFooter = {
   github: '#',
   linkedin: '#',
   instagram: '#',
-  copyright: '',
+  copyright: { id: '', en: '' },
 };
 

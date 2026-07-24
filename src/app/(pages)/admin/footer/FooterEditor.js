@@ -2,9 +2,14 @@
 
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
+import LocalizedTextField from '../_components/LocalizedTextField';
+import { normalizeLocalizedText } from '@/lib/localization';
 
 export default function FooterEditor({ initial }) {
-  const [data, setData] = useState(initial);
+  const [data, setData] = useState(() => ({
+    ...initial,
+    copyright: normalizeLocalizedText(initial?.copyright, ''),
+  }));
   const [saving, setSaving] = useState(false);
   const { show } = useToast();
   const set = (k, v) => setData((d) => ({ ...d, [k]: v }));
@@ -37,10 +42,11 @@ export default function FooterEditor({ initial }) {
             <label className="adm-label">Instagram URL</label>
             <input className="adm-input" value={data.instagram || ''} onChange={(e) => set('instagram', e.target.value)} />
           </div>
-          <div className="adm-field">
-            <label className="adm-label">Teks Copyright</label>
-            <input className="adm-input" value={data.copyright || ''} onChange={(e) => set('copyright', e.target.value)} />
-          </div>
+          <LocalizedTextField
+            label="Teks Copyright"
+            value={data.copyright}
+            onChange={(value) => set('copyright', value)}
+          />
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
               <i className="fas fa-save" />{saving ? 'Menyimpan...' : 'Simpan'}

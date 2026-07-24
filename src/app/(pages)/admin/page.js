@@ -5,6 +5,12 @@ import { getPortfolioData } from '@/lib/portfolio';
 import Link from 'next/link';
 import AdminPageIntro from './_components/AdminPageIntro';
 import SeedButton from './_components/SeedButton';
+import { getLocalizedText } from '@/lib/localization';
+
+function hasLocalizedValue(value) {
+  const resolved = getLocalizedText(value, 'id', '');
+  return Boolean(resolved && resolved.trim());
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +22,13 @@ export default async function AdminDashboard() {
   }
 
   const { hero, about, projects, skills, experience, contact, footer } = await getPortfolioData();
-  const readyCount = [hero?.name || hero?.tagline || hero?.description, about?.name || about?.bio, projects.length > 0, contact?.email || contact?.linkedin || contact?.whatsapp, footer?.copyright || footer?.github || footer?.linkedin].filter(Boolean).length;
+  const readyCount = [
+    hasLocalizedValue(hero?.name) || hasLocalizedValue(hero?.tagline) || hasLocalizedValue(hero?.description),
+    hasLocalizedValue(about?.name) || hasLocalizedValue(about?.bio),
+    projects.length > 0,
+    contact?.email || contact?.linkedin || contact?.whatsapp,
+    hasLocalizedValue(footer?.copyright) || footer?.github || footer?.linkedin,
+  ].filter(Boolean).length;
   const stats = [
     {
       label: 'Projects',
@@ -43,13 +55,13 @@ export default async function AdminDashboard() {
     {
       label: 'Hero',
       href: '/admin/hero',
-      ready: Boolean(hero?.name || hero?.tagline || hero?.description),
+      ready: hasLocalizedValue(hero?.name) || hasLocalizedValue(hero?.tagline) || hasLocalizedValue(hero?.description),
       helper: 'Headline utama dan first impression.',
     },
     {
       label: 'About',
       href: '/admin/about',
-      ready: Boolean(about?.name || about?.bio),
+      ready: hasLocalizedValue(about?.name) || hasLocalizedValue(about?.bio),
       helper: 'Profil, gallery, dan social links.',
     },
     {
@@ -67,7 +79,7 @@ export default async function AdminDashboard() {
     {
       label: 'Footer',
       href: '/admin/footer',
-      ready: Boolean(footer?.copyright || footer?.github || footer?.linkedin),
+      ready: hasLocalizedValue(footer?.copyright) || footer?.github || footer?.linkedin,
       helper: 'Sentuhan akhir dan link global.',
     },
   ];

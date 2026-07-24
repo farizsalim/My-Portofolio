@@ -2,17 +2,73 @@
 
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
+import LocalizedTextField from '../_components/LocalizedTextField';
+import { normalizeLocalizedText, getLocalizedText } from '@/lib/localization';
 
-const blank = () => ({ icon: 'fas fa-folder', title: '', desc: '', tags: [], repo: '#', demo: '#', demoLabel: 'Demo' });
+const blank = () => ({
+  imageUrl: '',
+  title: { id: '', en: '' },
+  desc: { id: '', en: '' },
+  tags: [],
+  repo: '#',
+  demo: '#',
+  demoLabel: { id: 'Demo', en: 'Demo' },
+});
+
+function normalizeProject(project = {}) {
+  return {
+    ...project,
+    title: normalizeLocalizedText(project.title, ''),
+    desc: normalizeLocalizedText(project.desc, ''),
+    demoLabel: normalizeLocalizedText(project.demoLabel, 'Demo'),
+    tags: [...(project.tags || [])],
+  };
+}
 
 export default function ProjectsEditor({ initial }) {
-  const [projects, setProjects] = useState(initial || []);
+  const [projects, setProjects] = useState((initial || []).map(normalizeProject));
   const [editData, setEditData] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const { show } = useToast();
 
-  const startEdit = (p) => setEditData({ ...p, tags: [...(p.tags || [])] });
+  const startEdit = (p) => setEditData(normalizeProject(p));
   const cancelEdit = () => setEditData(null);
+
+  const uploadImage = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('variant', 'project');
+
+    const res = await fetch('/api/portfolio/projects/upload', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const payload = await res.json();
+    if (!res.ok) {
+      throw new Error(payload.error || 'Upload gagal.');
+    }
+
+    return payload.url;
+  };
+
+  const onImageFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploadingImage(true);
+      const url = await uploadImage(file);
+      setEditData((d) => ({ ...d, imageUrl: url }));
+      show('Gambar project berhasil diupload.', 'success');
+    } catch (error) {
+      show(error.message || 'Upload gambar project gagal.', 'error');
+    } finally {
+      setUploadingImage(false);
+      event.target.value = '';
+    }
+  };
 
   const save = async () => {
     setSaving(true);
@@ -27,7 +83,9 @@ export default function ProjectsEditor({ initial }) {
     if (res.ok) {
       const saved = await res.json();
       setProjects((prev) =>
-        isNew ? [...prev, saved] : prev.map((p) => (p._id === saved._id ? saved : p))
+        isNew
+          ? [...prev, normalizeProject(saved)]
+          : prev.map((p) => (p._id === saved._id ? normalizeProject(saved) : p))
       );
       cancelEdit();
       show('Tersimpan!', 'success');
@@ -46,20 +104,41 @@ export default function ProjectsEditor({ initial }) {
         <div className="adm-card">
           <div className="adm-card-title"><i className="fas fa-pen" /> {editData._id === 'new' ? 'Tambah' : 'Edit'} Project</div>
           <div className="adm-form">
+            <div className="adm-field">
+              <label className="adm-label">Gambar Project</label>
+              <input
+                className="adm-input"
+                value={editData.imageUrl || ''}
+                onChange={(e) => setEditData((d) => ({ ...d, imageUrl: e.target.value }))}
+                placeholder="/uploads/...webp atau URL gambar"
+              />
+              <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                <label className="adm-btn adm-btn-ghost" style={{ cursor: uploadingImage ? 'wait' : 'pointer', opacity: uploadingImage ? 0.7 : 1 }}>
+                  <i className="fas fa-upload" /> {uploadingImage ? 'Mengupload...' : 'Upload Gambar'}
+                  <input type="file" accept="image/*" onChange={onImageFileChange} disabled={uploadingImage} hidden />
+                </label>
+                {editData.imageUrl ? (
+                  <a href={editData.imageUrl} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost">
+                    <i className="fas fa-eye" /> Preview
+                  </a>
+                ) : null}
+              </div>
+            </div>
             <div className="adm-form-row">
               <div className="adm-field">
-                <label className="adm-label">Icon Class (FA)</label>
-                <input className="adm-input" value={editData.icon} onChange={(e) => setEditData((d) => ({ ...d, icon: e.target.value }))} />
-              </div>
-              <div className="adm-field">
-                <label className="adm-label">Judul</label>
-                <input className="adm-input" value={editData.title} onChange={(e) => setEditData((d) => ({ ...d, title: e.target.value }))} />
+                <LocalizedTextField
+                  label="Judul"
+                  value={editData.title}
+                  onChange={(value) => setEditData((d) => ({ ...d, title: value }))}
+                />
               </div>
             </div>
-            <div className="adm-field">
-              <label className="adm-label">Deskripsi</label>
-              <textarea className="adm-textarea" value={editData.desc} onChange={(e) => setEditData((d) => ({ ...d, desc: e.target.value }))} />
-            </div>
+            <LocalizedTextField
+              label="Deskripsi"
+              value={editData.desc}
+              onChange={(value) => setEditData((d) => ({ ...d, desc: value }))}
+              multiline
+            />
             <div className="adm-field">
               <label className="adm-label">Tags (pisah koma)</label>
               <input className="adm-input" value={(editData.tags || []).join(', ')}
@@ -75,10 +154,11 @@ export default function ProjectsEditor({ initial }) {
                 <input className="adm-input" value={editData.demo} onChange={(e) => setEditData((d) => ({ ...d, demo: e.target.value }))} />
               </div>
             </div>
-            <div className="adm-field">
-              <label className="adm-label">Label Tombol Demo</label>
-              <input className="adm-input" value={editData.demoLabel} onChange={(e) => setEditData((d) => ({ ...d, demoLabel: e.target.value }))} />
-            </div>
+            <LocalizedTextField
+              label="Label Tombol Demo"
+              value={editData.demoLabel}
+              onChange={(value) => setEditData((d) => ({ ...d, demoLabel: value }))}
+            />
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
               <button className="adm-btn adm-btn-ghost" onClick={cancelEdit}>Batal</button>
               <button className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
@@ -95,7 +175,20 @@ export default function ProjectsEditor({ initial }) {
             <tbody>
               {projects.map((p) => (
                 <tr key={p._id || p.title}>
-                  <td><i className={p.icon} style={{ marginRight: 8, color: '#F59E0B' }} />{p.title}</td>
+                  <td>
+                    {p.imageUrl ? (
+                      <img
+                        src={p.imageUrl}
+                        alt={p.title || 'Project'}
+                        style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 10, marginRight: 8, verticalAlign: 'middle' }}
+                      />
+                    ) : (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 10, marginRight: 8, background: '#201810', color: '#F59E0B', fontSize: 10, fontWeight: 700, verticalAlign: 'middle' }}>
+                        N/A
+                      </span>
+                    )}
+                    {getLocalizedText(p.title, 'id', '')}
+                  </td>
                   <td>{(p.tags || []).map((t) => <span className="adm-tag" key={t}>{t}</span>)}</td>
                   <td>
                     <div className="adm-actions">

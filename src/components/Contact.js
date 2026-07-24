@@ -1,79 +1,76 @@
 'use client';
 
-import { useRef } from 'react';
+import useLandingLanguageStore from '@/stores/useLandingLanguageStore';
+import { getLandingCopy } from '@/lib/siteCopy';
 
 export default function Contact({ data = {} }) {
+  const lang = useLandingLanguageStore((state) => state.lang);
+  const copy = getLandingCopy(lang);
   const {
     whatsapp = '',
     email = '',
     linkedin = '',
+    github = '',
   } = data;
-  const nameRef = useRef(null);
-  const emailRef = useRef(null);
-  const msgRef = useRef(null);
 
-  const handleSubmit = () => {
-    const name = nameRef.current.value.trim();
-    const email = emailRef.current.value.trim();
-    if (!name || !email) {
-      alert('Harap isi nama dan email terlebih dahulu.');
-      return;
+  const handleWhatsApp = () => {
+    if (whatsapp) {
+      window.open(`https://wa.me/${whatsapp.replace(/\D/g, '')}`, '_blank');
     }
-    alert(`✨ Terima kasih ${name}! Pesan Anda telah terkirim. Saya akan menghubungi Anda segera.`);
-    nameRef.current.value = '';
-    emailRef.current.value = '';
-    msgRef.current.value = '';
+  };
+
+  const handleEmail = () => {
+    if (email) {
+      window.location.href = `mailto:${email}`;
+    }
+  };
+
+  const handleLinkedIn = () => {
+    if (linkedin) {
+      window.open(linkedin, '_blank');
+    }
+  };
+
+  const handleGitHub = () => {
+    if (github) {
+      window.open(github, '_blank');
+    }
   };
 
   return (
     <section id="contact">
       <div className="container">
         <div className="contact-wrapper" data-aos="zoom-in">
-          <div className="contact-badge">
-            <i className="fas fa-hand-peace" />{' '}Let&apos;s Connect
-          </div>
-          <h2>Mari Kolaborasi 🚀</h2>
-          <div className="contact-desc">
-            Punya proyek menarik? Atau butuh diskusi teknis? Saya siap membantu mewujudkan ide Anda.
-          </div>
+          <div className="section-kicker">{copy.contact.kicker}</div>
+          <h2>{copy.contact.title}</h2>
+          <div className="contact-desc">{copy.contact.subtitle}</div>
 
-          <div className="contact-options">
-            <div className="contact-chip">
-              <i className="fab fa-whatsapp" />{' '}{whatsapp}
-            </div>
-            <div className="contact-chip">
-              <i className="far fa-envelope" />{' '}{email}
-            </div>
-            <div className="contact-chip">
-              <i className="fab fa-linkedin-in" />{' '}{linkedin}
-            </div>
-          </div>
-
-          <div className="contact-form">
-            <input
-              type="text"
-              placeholder="Nama lengkap"
-              ref={nameRef}
-              autoComplete="off"
-            />
-            <input
-              type="email"
-              placeholder="Alamat email"
-              ref={emailRef}
-              autoComplete="off"
-            />
-            <textarea
-              rows={3}
-              placeholder="Ceritakan ide atau kebutuhan proyek Anda..."
-              ref={msgRef}
-            />
-            <button type="button" onClick={handleSubmit}>
-              <i className="fas fa-paper-plane" />{' '}Kirim Pesan
+          <div className="contact-actions">
+            <button 
+              className="contact-btn contact-btn-primary"
+              onClick={handleWhatsApp}
+              disabled={!whatsapp}
+            >
+              <i className="fas fa-envelope" /> {copy.contact.submit}
+            </button>
+            <button 
+              className="contact-btn"
+              onClick={handleLinkedIn}
+              disabled={!linkedin}
+            >
+              <i className="fab fa-linkedin-in" /> LinkedIn
+            </button>
+            <button 
+              className="contact-btn"
+              onClick={handleGitHub}
+              disabled={!github}
+            >
+              <i className="fab fa-github" /> GitHub
             </button>
           </div>
 
           <div className="contact-note">
-            <i className="fas fa-lock" />{' '}Data Anda aman • Respon dalam 1x24 jam
+            <i className="fas fa-lock" /> {copy.contact.safeNote}
           </div>
         </div>
       </div>

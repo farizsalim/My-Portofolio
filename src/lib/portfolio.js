@@ -2,6 +2,7 @@
  * Server-side helper to fetch all portfolio data from MongoDB.
  * Falls back to default data if a document doesn't exist yet.
  */
+import { unstable_noStore } from 'next/cache';
 import connectDB from './mongoose';
 import HeroModel from '@/models/Hero';
 import AboutModel from '@/models/About';
@@ -30,6 +31,7 @@ async function getOrDefault(Model, defaultValue) {
 }
 
 export async function getPortfolioData() {
+  unstable_noStore();
   await connectDB();
   const [hero, about, skills, projects, experience, contact, footer] =
     await Promise.all([

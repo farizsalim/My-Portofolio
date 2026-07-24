@@ -1,13 +1,20 @@
+"use client";
+
+import useLandingLanguageStore from '@/stores/useLandingLanguageStore';
+import { getLandingCopy } from '@/lib/siteCopy';
+import { getLocalizedText } from '@/lib/localization';
+
 export default function Experience({ data }) {
   const timeline = data || [];
+  const lang = useLandingLanguageStore((state) => state.lang);
+  const copy = getLandingCopy(lang);
   return (
     <section id="experience">
       <div className="container">
         <div data-aos="fade-up">
-          <h2 className="section-title">📌 Professional Footprint</h2>
-          <p className="section-sub">
-            Pengalaman magang korporasi, bootcamp intensif, dan program sertifikasi
-          </p>
+          <div className="section-kicker">{copy.experience.kicker}</div>
+          <h2 className="section-title">{copy.experience.title}</h2>
+          <p className="section-sub">{copy.experience.subtitle}</p>
         </div>
 
         <div className="timeline">
@@ -18,11 +25,11 @@ export default function Experience({ data }) {
               data-aos="fade-right"
               data-aos-delay={i * 100}
             >
-              <h3>{title}</h3>
+              <h3>{getLocalizedText(title, lang, '')}</h3>
               <div className="timeline-date">
-                <i className="far fa-calendar-alt" /> {date}
+                <i className="far fa-calendar-alt" /> {getLocalizedText(date, lang, '')}
               </div>
-              <p>{desc}</p>
+              <p>{getLocalizedText(desc, lang, '')}</p>
               {certificateUrl ? (
                 <a
                   href={certificateUrl}
@@ -31,7 +38,7 @@ export default function Experience({ data }) {
                   className="btn btn-outline"
                   style={{ marginTop: '18px', width: 'fit-content' }}
                 >
-                  <i className="fas fa-eye" /> Preview Sertifikat
+                  <i className="fas fa-eye" /> {copy.experience.previewCertificate}
                 </a>
               ) : null}
             </div>

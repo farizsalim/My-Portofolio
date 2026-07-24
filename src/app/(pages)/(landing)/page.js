@@ -1,5 +1,6 @@
 import CursorGlow from '@/components/CursorGlow';
 import AOSInit from '@/components/AOSInit';
+import PageRefresh from '@/components/PageRefresh';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
@@ -9,8 +10,12 @@ import Experience from '@/components/Experience';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import { getPortfolioData } from '@/lib/portfolio';
+import { unstable_noStore } from 'next/cache';
+
+unstable_noStore();
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://farizsalim.click';
 
@@ -70,11 +75,12 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
       />
+      <PageRefresh />
       <CursorGlow />
       <AOSInit />
       <Navbar />
       <main>
-        <Hero data={hero} />
+        <Hero data={hero} photoUrl={about?.photoUrl || ''} />
         <About data={about} />
         <Skills data={skills} />
         <ProjectsNoSSR data={projects} />

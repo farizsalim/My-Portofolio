@@ -2,21 +2,23 @@
 
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
+import LocalizedTextField from '../_components/LocalizedTextField';
+import { normalizeLocalizedText, getLocalizedText } from '@/lib/localization';
 
 function norm(category) {
   if (!category || typeof category !== 'object') return null;
 
   return {
-    icon: '',
-    title: '',
-    desc: '',
     ...category,
+    icon: category.icon || '',
+    title: normalizeLocalizedText(category.title, ''),
+    desc: normalizeLocalizedText(category.desc, ''),
     items: Array.isArray(category.items)
       ? category.items.map((item) => ({
-          icon: '',
-          name: '',
-          level: '',
           ...(item || {}),
+          icon: item?.icon || '',
+          name: normalizeLocalizedText(item?.name, ''),
+          level: normalizeLocalizedText(item?.level, ''),
         }))
       : [],
   };
@@ -48,7 +50,7 @@ export default function SkillsEditor({ initial }) {
   const addItem = () => {
     setEditData((current) => ({
       ...current,
-      items: [...(current?.items || []), { icon: '', name: '', level: '' }],
+      items: [...(current?.items || []), { icon: '', name: { id: '', en: '' }, level: { id: '', en: '' } }],
     }));
   };
 
@@ -126,24 +128,19 @@ export default function SkillsEditor({ initial }) {
                   onChange={(event) => setField('icon', event.target.value)}
                 />
               </div>
-              <div className="adm-field">
-                <label className="adm-label">Judul Kategori</label>
-                <input
-                  className="adm-input"
-                  value={editData.title}
-                  onChange={(event) => setField('title', event.target.value)}
-                />
-              </div>
             </div>
 
-            <div className="adm-field">
-              <label className="adm-label">Deskripsi</label>
-              <input
-                className="adm-input"
-                value={editData.desc}
-                onChange={(event) => setField('desc', event.target.value)}
-              />
-            </div>
+            <LocalizedTextField
+              label="Judul Kategori"
+              value={editData.title}
+              onChange={(value) => setField('title', value)}
+            />
+
+            <LocalizedTextField
+              label="Deskripsi"
+              value={editData.desc}
+              onChange={(value) => setField('desc', value)}
+            />
 
             <div className="adm-card-title" style={{ marginBottom: 8 }}>
               <i className="fas fa-list" /> Skills
@@ -159,22 +156,16 @@ export default function SkillsEditor({ initial }) {
                     onChange={(event) => setItem(index, 'icon', event.target.value)}
                   />
                 </div>
-                <div className="adm-field">
-                  <label className="adm-label">Nama</label>
-                  <input
-                    className="adm-input"
-                    value={item.name}
-                    onChange={(event) => setItem(index, 'name', event.target.value)}
-                  />
-                </div>
-                <div className="adm-field">
-                  <label className="adm-label">Level</label>
-                  <input
-                    className="adm-input"
-                    value={item.level}
-                    onChange={(event) => setItem(index, 'level', event.target.value)}
-                  />
-                </div>
+                <LocalizedTextField
+                  label="Nama"
+                  value={item.name}
+                  onChange={(value) => setItem(index, 'name', value)}
+                />
+                <LocalizedTextField
+                  label="Level"
+                  value={item.level}
+                  onChange={(value) => setItem(index, 'level', value)}
+                />
                 <button
                   type="button"
                   className="adm-btn adm-btn-danger"
@@ -229,7 +220,7 @@ export default function SkillsEditor({ initial }) {
               <tr key={category._id || index}>
                 <td>
                   <i className={category.icon} style={{ marginRight: 8, color: '#A78BFA' }} />
-                  {category.title}
+                  {getLocalizedText(category.title, 'id', '')}
                 </td>
                 <td>{(category.items || []).length} skills</td>
                 <td>

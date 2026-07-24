@@ -25,12 +25,13 @@ export function makeSingleDocRoute(Model, defaultValue) {
       await connectDB();
       const body = await req.json();
       const doc = await Model.findOneAndUpdate({}, body, {
-        new: true,
         upsert: true,
         runValidators: true,
+        returnDocument: 'after',
       }).lean();
       return NextResponse.json(doc);
     } catch (err) {
+      console.error('[makeSingleDocRoute][PUT] Failed to save document:', err);
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
   }

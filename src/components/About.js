@@ -1,4 +1,9 @@
+"use client";
+
 import Image from 'next/image';
+import useLandingLanguageStore from '@/stores/useLandingLanguageStore';
+import { getLandingCopy } from '@/lib/siteCopy';
+import { getLocalizedText } from '@/lib/localization';
 
 const externalProps = {
   target: '_blank',
@@ -35,6 +40,8 @@ function OptimizedAboutImage({ src, alt, className, sizes, width, height, priori
 }
 
 export default function About({ data = {} }) {
+  const lang = useLandingLanguageStore((state) => state.lang);
+  const copy = getLandingCopy(lang);
   const {
     name = '',
     title = '',
@@ -46,14 +53,16 @@ export default function About({ data = {} }) {
     email = '#',
     gallery = [],
   } = data;
+  const aboutName = getLocalizedText(name, lang, '');
+  const aboutTitle = getLocalizedText(title, lang, '');
+  const aboutBio = getLocalizedText(bio, lang, '');
   return (
     <section id="about">
       <div className="container">
         <div data-aos="fade-up">
-          <h2 className="section-title">About</h2>
-          <p className="section-sub">
-            Kenali profil singkat saya beserta perusahaan, organisasi, atau brand yang pernah terkait dengan perjalanan karier.
-          </p>
+          <div className="section-kicker">{copy.about.kicker}</div>
+          <h2 className="section-title">{copy.about.title}</h2>
+          <p className="section-sub">{copy.about.subtitle}</p>
         </div>
 
         <div className="profile-section">
@@ -63,16 +72,16 @@ export default function About({ data = {} }) {
               <div className="profile-avatar">
                 <OptimizedAboutImage
                   src={photoUrl}
-                  alt={name || 'Foto profil'}
+                  alt={aboutName || 'Foto profil'}
                   width={180}
                   height={180}
                   sizes="180px"
                 />
               </div>
             ) : null}
-            <h3>{name}</h3>
-            <div className="profile-title">{title}</div>
-            <div className="profile-bio">{bio}</div>
+            <h3>{aboutName}</h3>
+            <div className="profile-title">{aboutTitle}</div>
+            <div className="profile-bio">{aboutBio}</div>
             <div className="profile-contact-info">
               <a href={github} aria-label="GitHub" {...externalProps}><i className="fab fa-github" /></a>
               <a href={linkedin} aria-label="LinkedIn" {...externalProps}><i className="fab fa-linkedin-in" /></a>
@@ -89,7 +98,7 @@ export default function About({ data = {} }) {
                   {item.imageUrl ? (
                     <OptimizedAboutImage
                       src={item.imageUrl}
-                      alt={item.label}
+                      alt={getLocalizedText(item.label, lang, '')}
                       width={320}
                       height={160}
                       sizes="(max-width: 768px) 100vw, 320px"
@@ -98,12 +107,12 @@ export default function About({ data = {} }) {
                   ) : (
                     <div className="gallery-placeholder">
                       <i className={item.icon} />
-                      <span>{item.label}</span>
+                      <span>{getLocalizedText(item.label, lang, '')}</span>
                     </div>
                   )}
                 </div>
-                <div className="gallery-company-name">{item.label}</div>
-                <div className="gallery-caption">{item.caption}</div>
+                <div className="gallery-company-name">{getLocalizedText(item.label, lang, '')}</div>
+                <div className="gallery-caption">{getLocalizedText(item.caption, lang, '')}</div>
               </div>
             ))}
           </div>

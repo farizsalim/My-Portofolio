@@ -26,10 +26,10 @@ export async function POST(req) {
   await connectDB();
 
   // Upsert single-doc models
-  await HeroModel.findOneAndUpdate({}, defaultHero, { upsert: true });
-  await AboutModel.findOneAndUpdate({}, defaultAbout, { upsert: true });
-  await ContactModel.findOneAndUpdate({}, defaultContact, { upsert: true });
-  await FooterModel.findOneAndUpdate({}, defaultFooter, { upsert: true });
+  await HeroModel.findOneAndUpdate({}, defaultHero, { upsert: true, returnDocument: 'after' });
+  await AboutModel.findOneAndUpdate({}, defaultAbout, { upsert: true, returnDocument: 'after' });
+  await ContactModel.findOneAndUpdate({}, defaultContact, { upsert: true, returnDocument: 'after' });
+  await FooterModel.findOneAndUpdate({}, defaultFooter, { upsert: true, returnDocument: 'after' });
 
   // Seed array models only if empty
   if ((await SkillsModel.countDocuments()) === 0) {

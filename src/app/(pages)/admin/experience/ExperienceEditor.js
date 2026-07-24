@@ -2,9 +2,20 @@
 
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
+import LocalizedTextField from '../_components/LocalizedTextField';
+import { normalizeLocalizedText, getLocalizedText } from '@/lib/localization';
+
+function normalizeExperience(item = {}) {
+  return {
+    ...item,
+    title: normalizeLocalizedText(item.title, ''),
+    date: normalizeLocalizedText(item.date, ''),
+    desc: normalizeLocalizedText(item.desc, ''),
+  };
+}
 
 export default function ExperienceEditor({ initial }) {
-  const [items, setItems] = useState(initial || []);
+  const [items, setItems] = useState((initial || []).map(normalizeExperience));
   const [editData, setEditData] = useState(null);
   const [saving, setSaving] = useState(false);
   const { show } = useToast();
@@ -22,7 +33,9 @@ export default function ExperienceEditor({ initial }) {
     if (res.ok) {
       const saved = await res.json();
       setItems((prev) =>
-        isNew ? [...prev, saved] : prev.map((i) => (i._id === saved._id ? saved : i))
+        isNew
+          ? [...prev, normalizeExperience(saved)]
+          : prev.map((i) => (i._id === saved._id ? normalizeExperience(saved) : i))
       );
       setEditData(null);
       show('Tersimpan!', 'success');
@@ -41,18 +54,22 @@ export default function ExperienceEditor({ initial }) {
         <div className="adm-card">
           <div className="adm-card-title"><i className="fas fa-pen" /> {editData._id === 'new' ? 'Tambah' : 'Edit'} Experience</div>
           <div className="adm-form">
-            <div className="adm-field">
-              <label className="adm-label">Judul / Posisi</label>
-              <input className="adm-input" value={editData.title} onChange={(e) => setEditData((d) => ({ ...d, title: e.target.value }))} />
-            </div>
-            <div className="adm-field">
-              <label className="adm-label">Periode</label>
-              <input className="adm-input" value={editData.date} onChange={(e) => setEditData((d) => ({ ...d, date: e.target.value }))} />
-            </div>
-            <div className="adm-field">
-              <label className="adm-label">Deskripsi</label>
-              <textarea className="adm-textarea" value={editData.desc} onChange={(e) => setEditData((d) => ({ ...d, desc: e.target.value }))} />
-            </div>
+            <LocalizedTextField
+              label="Judul / Posisi"
+              value={editData.title}
+              onChange={(value) => setEditData((d) => ({ ...d, title: value }))}
+            />
+            <LocalizedTextField
+              label="Periode"
+              value={editData.date}
+              onChange={(value) => setEditData((d) => ({ ...d, date: value }))}
+            />
+            <LocalizedTextField
+              label="Deskripsi"
+              value={editData.desc}
+              onChange={(value) => setEditData((d) => ({ ...d, desc: value }))}
+              multiline
+            />
             <div className="adm-field">
               <label className="adm-label">Link Sertifikat</label>
               <input
@@ -78,8 +95,8 @@ export default function ExperienceEditor({ initial }) {
             <tbody>
               {items.map((item) => (
                 <tr key={item._id || item.title}>
-                  <td>{item.title}</td>
-                  <td style={{ color: '#F59E0B', whiteSpace: 'nowrap' }}>{item.date}</td>
+                  <td>{getLocalizedText(item.title, 'id', '')}</td>
+                  <td style={{ color: '#F59E0B', whiteSpace: 'nowrap' }}>{getLocalizedText(item.date, 'id', '')}</td>
                   <td>
                     {item.certificateUrl ? (
                       <a

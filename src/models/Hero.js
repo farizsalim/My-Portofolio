@@ -1,16 +1,21 @@
 import mongoose from 'mongoose';
 const { Schema, models, model } = mongoose;
 
-const StatSchema = new Schema({ value: String, label: String });
+const LocalizedTextSchema = new Schema({ id: String, en: String }, { _id: false });
+const StatSchema = new Schema({ value: String, label: LocalizedTextSchema }, { _id: false });
 const HeroSchema = new Schema(
   {
     badge: String,
-    name: String,
-    tagline: String,
-    description: String,
+    name: LocalizedTextSchema,
+    tagline: LocalizedTextSchema,
+    description: LocalizedTextSchema,
     stats: [StatSchema],
   },
   { timestamps: true }
 );
+
+if (process.env.NODE_ENV !== 'production' && models.Hero) {
+  delete models.Hero;
+}
 
 export default models.Hero || model('Hero', HeroSchema);

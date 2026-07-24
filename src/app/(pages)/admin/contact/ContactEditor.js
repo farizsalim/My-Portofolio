@@ -37,6 +37,10 @@ export default function ContactEditor({ initial }) {
             <label className="adm-label">LinkedIn</label>
             <input className="adm-input" value={data.linkedin || ''} onChange={(e) => set('linkedin', e.target.value)} />
           </div>
+          <div className="adm-field">
+            <label className="adm-label">GitHub</label>
+            <input className="adm-input" value={data.github || ''} onChange={(e) => set('github', e.target.value)} />
+          </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
               <i className="fas fa-save" />{saving ? 'Menyimpan...' : 'Simpan'}

@@ -2,9 +2,26 @@
 
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
+import LocalizedTextField from '../_components/LocalizedTextField';
+import { normalizeLocalizedText } from '@/lib/localization';
+
+function normalizeGalleryItem(item = {}) {
+  return {
+    icon: item.icon || 'fas fa-building',
+    label: normalizeLocalizedText(item.label, ''),
+    caption: normalizeLocalizedText(item.caption, ''),
+    imageUrl: item.imageUrl || '',
+  };
+}
 
 export default function AboutEditor({ initial }) {
-  const [data, setData] = useState(initial);
+  const [data, setData] = useState(() => ({
+    ...initial,
+    name: normalizeLocalizedText(initial?.name, ''),
+    title: normalizeLocalizedText(initial?.title, ''),
+    bio: normalizeLocalizedText(initial?.bio, ''),
+    gallery: (initial?.gallery || []).map(normalizeGalleryItem),
+  }));
   const [saving, setSaving] = useState(false);
   const [uploadingProfile, setUploadingProfile] = useState(false);
   const [uploadingGalleryIndex, setUploadingGalleryIndex] = useState(null);
@@ -17,7 +34,7 @@ export default function AboutEditor({ initial }) {
     setData((d) => ({ ...d, gallery }));
   };
   const addGallery = () =>
-    setData((d) => ({ ...d, gallery: [...(d.gallery || []), { icon: 'fas fa-building', label: '', caption: '', imageUrl: '' }] }));
+    setData((d) => ({ ...d, gallery: [...(d.gallery || []), normalizeGalleryItem()] }));
   const removeGallery = (i) =>
     setData((d) => ({ ...d, gallery: d.gallery.filter((_, idx) => idx !== i) }));
 
@@ -89,20 +106,9 @@ export default function AboutEditor({ initial }) {
       <div className="adm-card">
         <div className="adm-card-title"><i className="fas fa-user" /> Profile</div>
         <div className="adm-form">
-          <div className="adm-form-row">
-            <div className="adm-field">
-              <label className="adm-label">Nama</label>
-              <input className="adm-input" value={data.name || ''} onChange={(e) => set('name', e.target.value)} />
-            </div>
-            <div className="adm-field">
-              <label className="adm-label">Title / Role</label>
-              <input className="adm-input" value={data.title || ''} onChange={(e) => set('title', e.target.value)} />
-            </div>
-          </div>
-          <div className="adm-field">
-            <label className="adm-label">Bio</label>
-            <textarea className="adm-textarea" value={data.bio || ''} onChange={(e) => set('bio', e.target.value)} />
-          </div>
+          <LocalizedTextField label="Nama" value={data.name} onChange={(value) => set('name', value)} />
+          <LocalizedTextField label="Title / Role" value={data.title} onChange={(value) => set('title', value)} />
+          <LocalizedTextField label="Bio" value={data.bio} onChange={(value) => set('bio', value)} multiline />
           <div className="adm-field">
             <label className="adm-label">Foto Profil</label>
             <input className="adm-input" value={data.photoUrl || ''} onChange={(e) => set('photoUrl', e.target.value)} placeholder="/uploads/about/profile-...webp atau URL gambar" />
@@ -146,20 +152,21 @@ export default function AboutEditor({ initial }) {
         <div className="adm-form">
           {(data.gallery || []).map((g, i) => (
             <div key={i} style={{ border: '1px solid #2A2218', borderRadius: 10, padding: 16, marginBottom: 8 }}>
-              <div className="adm-form-row">
-                <div className="adm-field">
-                  <label className="adm-label">Icon Fallback</label>
-                  <input className="adm-input" value={g.icon} onChange={(e) => setGallery(i, 'icon', e.target.value)} />
-                </div>
-                <div className="adm-field">
-                  <label className="adm-label">Nama Perusahaan / Organisasi</label>
-                  <input className="adm-input" value={g.label} onChange={(e) => setGallery(i, 'label', e.target.value)} />
-                </div>
+              <div className="adm-field">
+                <label className="adm-label">Icon Fallback</label>
+                <input className="adm-input" value={g.icon} onChange={(e) => setGallery(i, 'icon', e.target.value)} />
               </div>
-              <div className="adm-field" style={{ marginTop: 8 }}>
-                <label className="adm-label">Keterangan Singkat</label>
-                <input className="adm-input" value={g.caption} onChange={(e) => setGallery(i, 'caption', e.target.value)} />
-              </div>
+              <LocalizedTextField
+                label="Nama Perusahaan / Organisasi"
+                value={g.label}
+                onChange={(value) => setGallery(i, 'label', value)}
+              />
+              <LocalizedTextField
+                label="Keterangan Singkat"
+                value={g.caption}
+                onChange={(value) => setGallery(i, 'caption', value)}
+                multiline
+              />
               <div className="adm-field" style={{ marginTop: 8 }}>
                 <label className="adm-label">URL Logo (opsional)</label>
                 <input className="adm-input" value={g.imageUrl} onChange={(e) => setGallery(i, 'imageUrl', e.target.value)} />
