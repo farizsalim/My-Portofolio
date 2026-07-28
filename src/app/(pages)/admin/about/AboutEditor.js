@@ -27,6 +27,15 @@ export default function AboutEditor({ initial }) {
   const [uploadingGalleryIndex, setUploadingGalleryIndex] = useState(null);
   const { show } = useToast();
 
+  const notifyAboutUpdated = () => {
+    const stamp = String(Date.now());
+    try {
+      localStorage.setItem('portfolio:about-updated', stamp);
+    } catch {
+      // Ignore if storage is blocked by browser policy.
+    }
+  };
+
   const set = (key, val) => setData((d) => ({ ...d, [key]: val }));
   const setGallery = (i, key, val) => {
     const gallery = [...(data.gallery || [])];
@@ -64,6 +73,7 @@ export default function AboutEditor({ initial }) {
       setUploadingProfile(true);
       const url = await uploadImage(file, 'profile');
       set('photoUrl', url);
+      notifyAboutUpdated();
       show('Foto profil berhasil diupload.', 'success');
     } catch (error) {
       show(error.message || 'Upload foto profil gagal.', 'error');
@@ -81,6 +91,7 @@ export default function AboutEditor({ initial }) {
       setUploadingGalleryIndex(index);
       const url = await uploadImage(file, 'gallery');
       setGallery(index, 'imageUrl', url);
+      notifyAboutUpdated();
       show('Logo berhasil diupload.', 'success');
     } catch (error) {
       show(error.message || 'Upload logo gagal.', 'error');
@@ -98,6 +109,7 @@ export default function AboutEditor({ initial }) {
       body: JSON.stringify(data),
     });
     setSaving(false);
+    if (res.ok) notifyAboutUpdated();
     show(res.ok ? 'About tersimpan!' : 'Gagal menyimpan.', res.ok ? 'success' : 'error');
   };
 
@@ -111,7 +123,7 @@ export default function AboutEditor({ initial }) {
           <LocalizedTextField label="Bio" value={data.bio} onChange={(value) => set('bio', value)} multiline />
           <div className="adm-field">
             <label className="adm-label">Foto Profil</label>
-            <input className="adm-input" value={data.photoUrl || ''} onChange={(e) => set('photoUrl', e.target.value)} placeholder="/uploads/about/profile-...webp atau URL gambar" />
+            <input className="adm-input" value={data.photoUrl || ''} onChange={(e) => set('photoUrl', e.target.value)} placeholder="/api/uploads/about/profile-...webp atau URL gambar" />
             <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
               <label className="adm-btn adm-btn-ghost" style={{ cursor: uploadingProfile ? 'wait' : 'pointer', opacity: uploadingProfile ? 0.7 : 1 }}>
                 <i className="fas fa-upload" /> {uploadingProfile ? 'Mengupload...' : 'Upload Foto Profil'}

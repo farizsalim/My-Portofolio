@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from 'react';
 import useLandingLanguageStore from '@/stores/useLandingLanguageStore';
 import { getLandingCopy } from '@/lib/siteCopy';
 import { getLocalizedText } from '@/lib/localization';
@@ -15,6 +16,7 @@ function scrollToSection(event, href) {
 }
 
 export default function Hero({ data = {}, photoUrl = '' }) {
+  const [livePhotoUrl, setLivePhotoUrl] = useState(photoUrl || '');
   const { badge, name, tagline, description, stats = [] } = data;
   const lang = useLandingLanguageStore((state) => state.lang);
   const copy = getLandingCopy(lang);
@@ -25,6 +27,50 @@ export default function Hero({ data = {}, photoUrl = '' }) {
     ...stat,
     label: getLocalizedText(stat?.label, lang, ''),
   }));
+
+  useEffect(() => {
+    setLivePhotoUrl(photoUrl || '');
+  }, [photoUrl]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const refreshPhoto = async () => {
+      try {
+        const res = await fetch('/api/portfolio/about', { cache: 'no-store' });
+        if (!res.ok) return;
+        const latest = await res.json();
+        if (!cancelled && latest?.photoUrl) {
+          setLivePhotoUrl(latest.photoUrl);
+        }
+      } catch {
+        // No-op: keep current image if refresh fails.
+      }
+    };
+
+    const onVisibleOrFocus = () => {
+      if (document.visibilityState === 'visible') refreshPhoto();
+    };
+
+    const onStorage = (event) => {
+      if (event.key === 'portfolio:about-updated') {
+        refreshPhoto();
+      }
+    };
+
+    const intervalId = window.setInterval(refreshPhoto, 15000);
+    window.addEventListener('focus', onVisibleOrFocus);
+    document.addEventListener('visibilitychange', onVisibleOrFocus);
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onVisibleOrFocus);
+      document.removeEventListener('visibilitychange', onVisibleOrFocus);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
 
   return (
     <section
@@ -105,9 +151,9 @@ export default function Hero({ data = {}, photoUrl = '' }) {
             </span>
 
             <div className="relative z-10 h-full w-full overflow-hidden rounded-full border-4 border-slate-800/90 bg-slate-900 shadow-[0_24px_60px_-22px_rgba(34,211,238,0.45)]">
-              {photoUrl ? (
+              {livePhotoUrl ? (
                 <img
-                  src={photoUrl}
+                  src={livePhotoUrl}
                   alt={heroName ? `Foto profil ${heroName}` : 'Foto profil'}
                   className="h-full w-full object-cover"
                   loading="eager"

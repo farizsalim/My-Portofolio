@@ -1,6 +1,7 @@
 "use client";
 
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
 import useLandingLanguageStore from '@/stores/useLandingLanguageStore';
 import { getLandingCopy } from '@/lib/siteCopy';
 import { getLocalizedText } from '@/lib/localization';
@@ -13,6 +14,20 @@ const externalProps = {
 function OptimizedAboutImage({ src, alt, className, sizes, width, height, priority = false }) {
   if (!src) return null;
 
+  // Gambar dari /uploads/* atau /api/uploads/* adalah dynamic content
+  if (src.startsWith('/uploads/') || src.startsWith('/api/uploads/')) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        className={className}
+      />
+    );
+  }
+
+  // Gambar static di /public/* → gunakan <Image> component untuk optimasi
   if (src.startsWith('/')) {
     return (
       <Image
@@ -28,6 +43,7 @@ function OptimizedAboutImage({ src, alt, className, sizes, width, height, priori
     );
   }
 
+  // External URLs → gunakan <img> biasa
   return (
     <img
       src={src}
@@ -40,8 +56,52 @@ function OptimizedAboutImage({ src, alt, className, sizes, width, height, priori
 }
 
 export default function About({ data = {} }) {
+  const [aboutData, setAboutData] = useState(data || {});
   const lang = useLandingLanguageStore((state) => state.lang);
   const copy = getLandingCopy(lang);
+
+  useEffect(() => {
+    setAboutData(data || {});
+  }, [data]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const refreshAbout = async () => {
+      try {
+        const res = await fetch('/api/portfolio/about', { cache: 'no-store' });
+        if (!res.ok) return;
+        const latest = await res.json();
+        if (!cancelled) setAboutData(latest || {});
+      } catch {
+        // Biarkan UI existing tetap tampil jika refetch gagal.
+      }
+    };
+
+    const onVisibleOrFocus = () => {
+      if (document.visibilityState === 'visible') refreshAbout();
+    };
+
+    const onStorage = (event) => {
+      if (event.key === 'portfolio:about-updated') {
+        refreshAbout();
+      }
+    };
+
+    const intervalId = window.setInterval(refreshAbout, 15000);
+    window.addEventListener('focus', onVisibleOrFocus);
+    document.addEventListener('visibilitychange', onVisibleOrFocus);
+    window.addEventListener('storage', onStorage);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onVisibleOrFocus);
+      document.removeEventListener('visibilitychange', onVisibleOrFocus);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
   const {
     name = '',
     title = '',
@@ -52,7 +112,7 @@ export default function About({ data = {} }) {
     instagram = '#',
     email = '#',
     gallery = [],
-  } = data;
+  } = aboutData;
   const aboutName = getLocalizedText(name, lang, '');
   const aboutTitle = getLocalizedText(title, lang, '');
   const aboutBio = getLocalizedText(bio, lang, '');
