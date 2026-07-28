@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
 import { normalizeLocalizedText, getLocalizedText } from '@/lib/localization';
+import { ui } from '../_components/AdminUi';
 
 const blank = () => ({
   imageUrl: '',
@@ -101,31 +102,31 @@ export default function ProjectsEditor({ initial }) {
   return (
     <>
       {editData ? (
-        <div className="adm-card">
-          <div className="adm-card-title"><i className="fas fa-pen" /> {editData._id === 'new' ? 'Tambah' : 'Edit'} Project</div>
-          <div className="adm-form">
-            <div className="adm-field">
-              <label className="adm-label">Gambar Project</label>
+        <div className={ui.card}>
+          <div className={ui.cardTitle}><i className="fas fa-pen" /> {editData._id === 'new' ? 'Tambah' : 'Edit'} Project</div>
+          <div className={ui.form}>
+            <div className={ui.field}>
+              <label className={ui.label}>Gambar Project</label>
               <input
-                className="adm-input"
+                className={ui.input}
                 value={editData.imageUrl || ''}
                 onChange={(e) => setEditData((d) => ({ ...d, imageUrl: e.target.value }))}
                 placeholder="/uploads/...webp atau URL gambar"
               />
-              <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                <label className="adm-btn adm-btn-ghost" style={{ cursor: uploadingImage ? 'wait' : 'pointer', opacity: uploadingImage ? 0.7 : 1 }}>
+              <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                <label className={`${ui.btn} ${ui.btnGhost} ${uploadingImage ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
                   <i className="fas fa-upload" /> {uploadingImage ? 'Mengupload...' : 'Upload Gambar'}
                   <input type="file" accept="image/*" onChange={onImageFileChange} disabled={uploadingImage} hidden />
                 </label>
                 {editData.imageUrl ? (
-                  <a href={editData.imageUrl} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost">
+                  <a href={editData.imageUrl} target="_blank" rel="noreferrer" className={`${ui.btn} ${ui.btnGhost}`}>
                     <i className="fas fa-eye" /> Preview
                   </a>
                 ) : null}
               </div>
             </div>
-            <div className="adm-form-row">
-              <div className="adm-field">
+            <div className={ui.row}>
+              <div className={ui.field}>
                 <LocalizedTextField
                   label="Judul"
                   value={editData.title}
@@ -139,19 +140,19 @@ export default function ProjectsEditor({ initial }) {
               onChange={(value) => setEditData((d) => ({ ...d, desc: value }))}
               multiline
             />
-            <div className="adm-field">
-              <label className="adm-label">Tags (pisah koma)</label>
-              <input className="adm-input" value={(editData.tags || []).join(', ')}
+            <div className={ui.field}>
+              <label className={ui.label}>Tags (pisah koma)</label>
+              <input className={ui.input} value={(editData.tags || []).join(', ')}
                 onChange={(e) => setEditData((d) => ({ ...d, tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) }))} />
             </div>
-            <div className="adm-form-row">
-              <div className="adm-field">
-                <label className="adm-label">Repo URL</label>
-                <input className="adm-input" value={editData.repo} onChange={(e) => setEditData((d) => ({ ...d, repo: e.target.value }))} />
+            <div className={ui.row}>
+              <div className={ui.field}>
+                <label className={ui.label}>Repo URL</label>
+                <input className={ui.input} value={editData.repo} onChange={(e) => setEditData((d) => ({ ...d, repo: e.target.value }))} />
               </div>
-              <div className="adm-field">
-                <label className="adm-label">Demo URL</label>
-                <input className="adm-input" value={editData.demo} onChange={(e) => setEditData((d) => ({ ...d, demo: e.target.value }))} />
+              <div className={ui.field}>
+                <label className={ui.label}>Demo URL</label>
+                <input className={ui.input} value={editData.demo} onChange={(e) => setEditData((d) => ({ ...d, demo: e.target.value }))} />
               </div>
             </div>
             <LocalizedTextField
@@ -159,49 +160,51 @@ export default function ProjectsEditor({ initial }) {
               value={editData.demoLabel}
               onChange={(value) => setEditData((d) => ({ ...d, demoLabel: value }))}
             />
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
-              <button className="adm-btn adm-btn-ghost" onClick={cancelEdit}>Batal</button>
-              <button className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
+            <div className={ui.saveRow}>
+              <button className={`${ui.btn} ${ui.btnGhost}`} onClick={cancelEdit}>Batal</button>
+              <button className={`${ui.btn} ${ui.btnPrimary}`} onClick={save} disabled={saving}>
                 <i className="fas fa-save" />{saving ? 'Menyimpan...' : 'Simpan'}
               </button>
             </div>
           </div>
         </div>
       ) : (
-        <div className="adm-card">
-          <div className="adm-card-title"><i className="fas fa-folder" /> Projects</div>
-          <table className="adm-table">
+        <div className={ui.card}>
+          <div className={ui.cardTitle}><i className="fas fa-folder" /> Projects</div>
+          <div className={ui.tableWrap}>
+          <table className={ui.table}>
             <thead><tr><th>Judul</th><th>Tags</th><th>Aksi</th></tr></thead>
             <tbody>
               {projects.map((p) => (
                 <tr key={p._id || p.title}>
-                  <td>
+                  <td className={ui.td}>
                     {p.imageUrl ? (
                       <img
                         src={p.imageUrl}
                         alt={p.title || 'Project'}
-                        style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 10, marginRight: 8, verticalAlign: 'middle' }}
+                        className="mr-2 inline h-10 w-10 rounded-lg object-cover align-middle"
                       />
                     ) : (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 10, marginRight: 8, background: '#201810', color: '#F59E0B', fontSize: 10, fontWeight: 700, verticalAlign: 'middle' }}>
+                      <span className="mr-2 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#111827] text-[10px] font-bold text-cyan-300 align-middle">
                         N/A
                       </span>
                     )}
                     {getLocalizedText(p.title, 'id', '')}
                   </td>
-                  <td>{(p.tags || []).map((t) => <span className="adm-tag" key={t}>{t}</span>)}</td>
-                  <td>
-                    <div className="adm-actions">
-                      <button className="adm-btn adm-btn-ghost" onClick={() => startEdit(p)}><i className="fas fa-pen" /></button>
-                      {p._id && <button className="adm-btn adm-btn-danger" onClick={() => del(p._id)}><i className="fas fa-trash" /></button>}
+                  <td className={ui.td}>{(p.tags || []).map((t) => <span className={ui.tag} key={t}>{t}</span>)}</td>
+                  <td className={ui.td}>
+                    <div className={ui.actions}>
+                      <button className={`${ui.btn} ${ui.btnGhost}`} onClick={() => startEdit(p)}><i className="fas fa-pen" /></button>
+                      {p._id && <button className={`${ui.btn} ${ui.btnDanger}`} onClick={() => del(p._id)}><i className="fas fa-trash" /></button>}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div style={{ marginTop: 16 }}>
-            <button className="adm-btn adm-btn-ghost" onClick={() => startEdit({ ...blank(), _id: 'new' })}>
+          </div>
+          <div className="mt-4">
+            <button className={`${ui.btn} ${ui.btnGhost}`} onClick={() => startEdit({ ...blank(), _id: 'new' })}>
               <i className="fas fa-plus" /> Tambah Project
             </button>
           </div>

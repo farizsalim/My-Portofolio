@@ -1,4 +1,3 @@
-import './admin.css';
 import AdminShell from './_components/AdminShell';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';

@@ -10,12 +10,8 @@ import Experience from '@/components/Experience';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import { getPortfolioData } from '@/lib/portfolio';
-import { unstable_noStore } from 'next/cache';
-
-unstable_noStore();
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://farizsalim.click';
 
@@ -23,7 +19,17 @@ const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Achmad Fariz Salim',
-  alternateName: ['Fariz Salim', 'Fariz', 'Achmad Fariz'],
+  alternateName: [
+    'Achmad Fariz Salim',
+    'Achmad Salim',
+    'Fariz Salim',
+    'Fariz',
+    'Achmad Fariz',
+    'A. Fariz Salim',
+    'A. Salim',
+    'Achmad F. Salim',
+    'farizsalim',
+  ],
   url: SITE_URL,
   image: `${SITE_URL}/og-image.jpg`,
   jobTitle: 'Web Developer & IT Operations',

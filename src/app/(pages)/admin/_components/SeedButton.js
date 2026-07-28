@@ -19,7 +19,7 @@ export default function SeedButton() {
     <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#5EEAD4] to-[#60A5FA] px-4 py-2.5 text-sm font-semibold text-[#020617] shadow-lg shadow-cyan-950/25 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
         onClick={seed}
         disabled={loading}
       >

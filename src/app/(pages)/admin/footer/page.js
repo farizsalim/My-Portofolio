@@ -1,12 +1,13 @@
 import { getPortfolioData } from '@/lib/portfolio';
 import AdminPageIntro from '../_components/AdminPageIntro';
 import FooterEditor from './FooterEditor';
+import { ui } from '../_components/AdminUi';
 
 export const dynamic = 'force-dynamic';
 export default async function FooterPage() {
   const { footer } = await getPortfolioData();
   return (
-    <div className="adm-content">
+    <div className={ui.content}>
       <AdminPageIntro
         eyebrow="Settings"
         title="Edit Footer"

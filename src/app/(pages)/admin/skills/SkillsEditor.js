@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
 import { normalizeLocalizedText, getLocalizedText } from '@/lib/localization';
+import { ui } from '../_components/AdminUi';
 
 function norm(category) {
   if (!category || typeof category !== 'object') return null;
@@ -112,18 +113,18 @@ export default function SkillsEditor({ initial }) {
   if (editData) {
     return (
       <>
-        <div className="adm-card">
-          <div className="adm-card-title">
+        <div className={ui.card}>
+          <div className={ui.cardTitle}>
             <i className="fas fa-pen" />{' '}
             {!editData._id || editData._id === 'new' ? 'Tambah' : 'Edit'} Kategori
           </div>
 
-          <div className="adm-form">
-            <div className="adm-form-row">
-              <div className="adm-field">
-                <label className="adm-label">Icon Class (FA)</label>
+          <div className={ui.form}>
+            <div className={ui.row}>
+              <div className={ui.field}>
+                <label className={ui.label}>Icon Class (FA)</label>
                 <input
-                  className="adm-input"
+                  className={ui.input}
                   value={editData.icon}
                   onChange={(event) => setField('icon', event.target.value)}
                 />
@@ -142,16 +143,16 @@ export default function SkillsEditor({ initial }) {
               onChange={(value) => setField('desc', value)}
             />
 
-            <div className="adm-card-title" style={{ marginBottom: 8 }}>
+            <div className={ui.sectionTitle}>
               <i className="fas fa-list" /> Skills
             </div>
 
             {(editData.items || []).map((item, index) => (
-              <div key={index} className="adm-form-row" style={{ alignItems: 'flex-end' }}>
-                <div className="adm-field">
-                  <label className="adm-label">Icon</label>
+              <div key={index} className="grid items-end gap-3 xl:grid-cols-[1fr_1fr_1fr_auto]">
+                <div className={ui.field}>
+                  <label className={ui.label}>Icon</label>
                   <input
-                    className="adm-input"
+                    className={ui.input}
                     value={item.icon}
                     onChange={(event) => setItem(index, 'icon', event.target.value)}
                   />
@@ -168,26 +169,25 @@ export default function SkillsEditor({ initial }) {
                 />
                 <button
                   type="button"
-                  className="adm-btn adm-btn-danger"
+                  className={`${ui.btn} ${ui.btnDanger} self-end`}
                   onClick={() => removeItem(index)}
-                  style={{ alignSelf: 'flex-end' }}
                 >
                   <i className="fas fa-trash" />
                 </button>
               </div>
             ))}
 
-            <button type="button" className="adm-btn adm-btn-ghost" onClick={addItem}>
+            <button type="button" className={`${ui.btn} ${ui.btnGhost} w-fit`} onClick={addItem}>
               <i className="fas fa-plus" /> Tambah Skill
             </button>
 
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 8 }}>
-              <button type="button" className="adm-btn adm-btn-ghost" onClick={cancelEdit}>
+            <div className={ui.saveRow}>
+              <button type="button" className={`${ui.btn} ${ui.btnGhost}`} onClick={cancelEdit}>
                 Batal
               </button>
               <button
                 type="button"
-                className="adm-btn adm-btn-primary"
+                className={`${ui.btn} ${ui.btnPrimary}`}
                 onClick={saveEdit}
                 disabled={saving}
               >
@@ -203,31 +203,32 @@ export default function SkillsEditor({ initial }) {
 
   return (
     <>
-      <div className="adm-card">
-        <div className="adm-card-title">
+      <div className={ui.card}>
+        <div className={ui.cardTitle}>
           <i className="fas fa-code" /> Skill Categories
         </div>
-        <table className="adm-table">
+        <div className={ui.tableWrap}>
+        <table className={ui.table}>
           <thead>
             <tr>
-              <th>Kategori</th>
-              <th>Jumlah Skill</th>
-              <th>Aksi</th>
+              <th className={ui.th}>Kategori</th>
+              <th className={ui.th}>Jumlah Skill</th>
+              <th className={ui.th}>Aksi</th>
             </tr>
           </thead>
           <tbody>
             {categories.map((category, index) => (
               <tr key={category._id || index}>
-                <td>
-                  <i className={category.icon} style={{ marginRight: 8, color: '#A78BFA' }} />
+                <td className={ui.td}>
+                  <i className={`${category.icon} mr-2 text-cyan-300`} />
                   {getLocalizedText(category.title, 'id', '')}
                 </td>
-                <td>{(category.items || []).length} skills</td>
-                <td>
-                  <div className="adm-actions">
+                <td className={ui.td}>{(category.items || []).length} skills</td>
+                <td className={ui.td}>
+                  <div className={ui.actions}>
                     <button
                       type="button"
-                      className="adm-btn adm-btn-ghost"
+                      className={`${ui.btn} ${ui.btnGhost}`}
                       onClick={() => startEdit(category)}
                     >
                       <i className="fas fa-pen" />
@@ -235,7 +236,7 @@ export default function SkillsEditor({ initial }) {
                     {category._id ? (
                       <button
                         type="button"
-                        className="adm-btn adm-btn-danger"
+                        className={`${ui.btn} ${ui.btnDanger}`}
                         onClick={() => deleteCategory(category._id)}
                       >
                         <i className="fas fa-trash" />
@@ -247,11 +248,12 @@ export default function SkillsEditor({ initial }) {
             ))}
           </tbody>
         </table>
+        </div>
 
-        <div style={{ marginTop: 16 }}>
+        <div className="mt-4">
           <button
             type="button"
-            className="adm-btn adm-btn-ghost"
+            className={`${ui.btn} ${ui.btnGhost}`}
             onClick={() =>
               startEdit({ _id: 'new', icon: 'fas fa-code', title: '', desc: '', items: [] })
             }

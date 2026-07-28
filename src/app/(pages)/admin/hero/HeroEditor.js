@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
 import { normalizeLocalizedText } from '@/lib/localization';
+import { ui } from '../_components/AdminUi';
 
 function normalizeStat(stat = {}) {
   return {
@@ -65,51 +66,51 @@ export default function HeroEditor({ initial }) {
 
   return (
     <>
-      <div className="adm-card">
-        <div className="adm-card-title"><i className="fas fa-star" /> Hero Section</div>
-        <div className="adm-form">
-          <div className="adm-form-row">
-            <div className="adm-field">
-              <label className="adm-label">Badge Text</label>
-              <input className="adm-input" value={data.badge || ''} onChange={(e) => set('badge', e.target.value)} />
+      <div className={ui.card}>
+        <div className={ui.cardTitle}><i className="fas fa-star" /> Hero Section</div>
+        <div className={ui.form}>
+          <div className={ui.row}>
+            <div className={ui.field}>
+              <label className={ui.label}>Badge Text</label>
+              <input className={ui.input} value={data.badge || ''} onChange={(e) => set('badge', e.target.value)} />
             </div>
           </div>
-            <LocalizedTextField
-              label="Nama"
-              value={data.name}
-              onChange={(value) => set('name', value)}
-            />
-            <LocalizedTextField
-              label="Tagline"
-              value={data.tagline}
-              onChange={(value) => set('tagline', value)}
-            />
-            <LocalizedTextField
-              label="Deskripsi"
-              value={data.description}
-              onChange={(value) => set('description', value)}
-              multiline
-            />
-          <div className="adm-card-title" style={{ marginBottom: 12 }}><i className="fas fa-chart-bar" /> Stats</div>
+          <LocalizedTextField
+            label="Nama"
+            value={data.name}
+            onChange={(value) => set('name', value)}
+          />
+          <LocalizedTextField
+            label="Tagline"
+            value={data.tagline}
+            onChange={(value) => set('tagline', value)}
+          />
+          <LocalizedTextField
+            label="Deskripsi"
+            value={data.description}
+            onChange={(value) => set('description', value)}
+            multiline
+          />
+          <div className={ui.sectionTitle}><i className="fas fa-chart-bar" /> Stats</div>
           {(data.stats || []).map((s, i) => (
-            <div key={i} className="adm-form-row" style={{ alignItems: 'flex-end' }}>
-              <div className="adm-field">
-                <label className="adm-label">Nilai</label>
-                <input className="adm-input" value={s.value} onChange={(e) => setStat(i, 'value', e.target.value)} />
+            <div key={i} className="grid items-end gap-3 lg:grid-cols-[1fr_1fr_auto]">
+              <div className={ui.field}>
+                <label className={ui.label}>Nilai</label>
+                <input className={ui.input} value={s.value} onChange={(e) => setStat(i, 'value', e.target.value)} />
               </div>
               <LocalizedTextField
                 label="Label"
                 value={s.label}
                 onChange={(value) => setStat(i, 'label', value)}
               />
-              <button type="button" className="adm-btn adm-btn-danger" onClick={() => removeStat(i)} style={{ marginBottom: 0, alignSelf: 'flex-end' }}>
+              <button type="button" className={`${ui.btn} ${ui.btnDanger} self-end`} onClick={() => removeStat(i)}>
                 <i className="fas fa-trash" />
               </button>
             </div>
           ))}
-          <button type="button" className="adm-btn adm-btn-ghost" onClick={addStat}><i className="fas fa-plus" /> Tambah Stat</button>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-            <button type="button" className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
+          <button type="button" className={`${ui.btn} ${ui.btnGhost} w-fit`} onClick={addStat}><i className="fas fa-plus" /> Tambah Stat</button>
+          <div className={ui.saveRow}>
+            <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={save} disabled={saving}>
               <i className="fas fa-save" />{saving ? 'Menyimpan...' : 'Simpan'}
             </button>
           </div>

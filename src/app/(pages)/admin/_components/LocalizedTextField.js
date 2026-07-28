@@ -1,5 +1,7 @@
 'use client';
 
+import { ui } from './AdminUi';
+
 export default function LocalizedTextField({
   label,
   value = { id: '', en: '' },
@@ -8,15 +10,15 @@ export default function LocalizedTextField({
   placeholderEn = 'English text',
   multiline = false,
 }) {
-  const baseClass = 'adm-input';
+  const baseClass = multiline ? ui.textarea : ui.input;
   const InputTag = multiline ? 'textarea' : 'input';
 
   return (
-    <div className="adm-field">
-      <label className="adm-label">{label}</label>
-      <div className="adm-form-row">
-        <div className="adm-field">
-          <label className="adm-label">ID</label>
+    <div className={ui.field}>
+      <label className={ui.label}>{label}</label>
+      <div className={ui.row}>
+        <div className={ui.field}>
+          <label className={ui.label}>ID</label>
           <InputTag
             className={baseClass}
             value={value?.id || ''}
@@ -24,8 +26,8 @@ export default function LocalizedTextField({
             onChange={(event) => onChange({ ...value, id: event.target.value })}
           />
         </div>
-        <div className="adm-field">
-          <label className="adm-label">EN</label>
+        <div className={ui.field}>
+          <label className={ui.label}>EN</label>
           <InputTag
             className={baseClass}
             value={value?.en || ''}

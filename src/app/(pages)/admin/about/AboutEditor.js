@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
 import { normalizeLocalizedText } from '@/lib/localization';
+import { ui } from '../_components/AdminUi';
 
 function normalizeGalleryItem(item = {}) {
   return {
@@ -115,58 +116,58 @@ export default function AboutEditor({ initial }) {
 
   return (
     <>
-      <div className="adm-card">
-        <div className="adm-card-title"><i className="fas fa-user" /> Profile</div>
-        <div className="adm-form">
+      <div className={ui.card}>
+        <div className={ui.cardTitle}><i className="fas fa-user" /> Profile</div>
+        <div className={ui.form}>
           <LocalizedTextField label="Nama" value={data.name} onChange={(value) => set('name', value)} />
           <LocalizedTextField label="Title / Role" value={data.title} onChange={(value) => set('title', value)} />
           <LocalizedTextField label="Bio" value={data.bio} onChange={(value) => set('bio', value)} multiline />
-          <div className="adm-field">
-            <label className="adm-label">Foto Profil</label>
-            <input className="adm-input" value={data.photoUrl || ''} onChange={(e) => set('photoUrl', e.target.value)} placeholder="/api/uploads/about/profile-...webp atau URL gambar" />
-            <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-              <label className="adm-btn adm-btn-ghost" style={{ cursor: uploadingProfile ? 'wait' : 'pointer', opacity: uploadingProfile ? 0.7 : 1 }}>
+          <div className={ui.field}>
+            <label className={ui.label}>Foto Profil</label>
+            <input className={ui.input} value={data.photoUrl || ''} onChange={(e) => set('photoUrl', e.target.value)} placeholder="/api/uploads/about/profile-...webp atau URL gambar" />
+            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+              <label className={`${ui.btn} ${ui.btnGhost} ${uploadingProfile ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
                 <i className="fas fa-upload" /> {uploadingProfile ? 'Mengupload...' : 'Upload Foto Profil'}
                 <input type="file" accept="image/*" onChange={onProfileFileChange} disabled={uploadingProfile} hidden />
               </label>
               {data.photoUrl ? (
-                <a href={data.photoUrl} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost">
+                <a href={data.photoUrl} target="_blank" rel="noreferrer" className={`${ui.btn} ${ui.btnGhost}`}>
                   <i className="fas fa-eye" /> Preview
                 </a>
               ) : null}
             </div>
           </div>
-          <div className="adm-form-row">
-            <div className="adm-field">
-              <label className="adm-label">GitHub</label>
-              <input className="adm-input" value={data.github || ''} onChange={(e) => set('github', e.target.value)} />
+          <div className={ui.row}>
+            <div className={ui.field}>
+              <label className={ui.label}>GitHub</label>
+              <input className={ui.input} value={data.github || ''} onChange={(e) => set('github', e.target.value)} />
             </div>
-            <div className="adm-field">
-              <label className="adm-label">LinkedIn</label>
-              <input className="adm-input" value={data.linkedin || ''} onChange={(e) => set('linkedin', e.target.value)} />
+            <div className={ui.field}>
+              <label className={ui.label}>LinkedIn</label>
+              <input className={ui.input} value={data.linkedin || ''} onChange={(e) => set('linkedin', e.target.value)} />
             </div>
           </div>
-          <div className="adm-form-row">
-            <div className="adm-field">
-              <label className="adm-label">Instagram</label>
-              <input className="adm-input" value={data.instagram || ''} onChange={(e) => set('instagram', e.target.value)} />
+          <div className={ui.row}>
+            <div className={ui.field}>
+              <label className={ui.label}>Instagram</label>
+              <input className={ui.input} value={data.instagram || ''} onChange={(e) => set('instagram', e.target.value)} />
             </div>
-            <div className="adm-field">
-              <label className="adm-label">Email (mailto:)</label>
-              <input className="adm-input" value={data.email || ''} onChange={(e) => set('email', e.target.value)} />
+            <div className={ui.field}>
+              <label className={ui.label}>Email (mailto:)</label>
+              <input className={ui.input} value={data.email || ''} onChange={(e) => set('email', e.target.value)} />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="adm-card">
-        <div className="adm-card-title"><i className="fas fa-building" /> Company Logos</div>
-        <div className="adm-form">
+      <div className={ui.card}>
+        <div className={ui.cardTitle}><i className="fas fa-building" /> Company Logos</div>
+        <div className={ui.form}>
           {(data.gallery || []).map((g, i) => (
-            <div key={i} style={{ border: '1px solid #2A2218', borderRadius: 10, padding: 16, marginBottom: 8 }}>
-              <div className="adm-field">
-                <label className="adm-label">Icon Fallback</label>
-                <input className="adm-input" value={g.icon} onChange={(e) => setGallery(i, 'icon', e.target.value)} />
+            <div key={i} className="rounded-xl border border-[#2B3242] bg-[#111827] p-4">
+              <div className={ui.field}>
+                <label className={ui.label}>Icon Fallback</label>
+                <input className={ui.input} value={g.icon} onChange={(e) => setGallery(i, 'icon', e.target.value)} />
               </div>
               <LocalizedTextField
                 label="Nama Perusahaan / Organisasi"
@@ -179,11 +180,11 @@ export default function AboutEditor({ initial }) {
                 onChange={(value) => setGallery(i, 'caption', value)}
                 multiline
               />
-              <div className="adm-field" style={{ marginTop: 8 }}>
-                <label className="adm-label">URL Logo (opsional)</label>
-                <input className="adm-input" value={g.imageUrl} onChange={(e) => setGallery(i, 'imageUrl', e.target.value)} />
-                <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                  <label className="adm-btn adm-btn-ghost" style={{ cursor: uploadingGalleryIndex === i ? 'wait' : 'pointer', opacity: uploadingGalleryIndex === i ? 0.7 : 1 }}>
+              <div className={`${ui.field} mt-2`}>
+                <label className={ui.label}>URL Logo (opsional)</label>
+                <input className={ui.input} value={g.imageUrl} onChange={(e) => setGallery(i, 'imageUrl', e.target.value)} />
+                <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                  <label className={`${ui.btn} ${ui.btnGhost} ${uploadingGalleryIndex === i ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
                     <i className="fas fa-image" /> {uploadingGalleryIndex === i ? 'Mengupload...' : 'Upload Logo'}
                     <input
                       type="file"
@@ -194,22 +195,22 @@ export default function AboutEditor({ initial }) {
                     />
                   </label>
                   {g.imageUrl ? (
-                    <a href={g.imageUrl} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost">
+                    <a href={g.imageUrl} target="_blank" rel="noreferrer" className={`${ui.btn} ${ui.btnGhost}`}>
                       <i className="fas fa-eye" /> Preview
                     </a>
                   ) : null}
                 </div>
               </div>
-              <div style={{ marginTop: 8 }}>
-                <button className="adm-btn adm-btn-danger" onClick={() => removeGallery(i)}>
+              <div className="mt-2">
+                <button className={`${ui.btn} ${ui.btnDanger}`} onClick={() => removeGallery(i)}>
                   <i className="fas fa-trash" /> Hapus
                 </button>
               </div>
             </div>
           ))}
-          <button className="adm-btn adm-btn-ghost" onClick={addGallery}><i className="fas fa-plus" /> Tambah Logo</button>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-            <button className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
+          <button className={`${ui.btn} ${ui.btnGhost} w-fit`} onClick={addGallery}><i className="fas fa-plus" /> Tambah Logo</button>
+          <div className={ui.saveRow}>
+            <button className={`${ui.btn} ${ui.btnPrimary}`} onClick={save} disabled={saving}>
               <i className="fas fa-save" />{saving ? 'Menyimpan...' : 'Simpan'}
             </button>
           </div>

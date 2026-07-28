@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
 import { normalizeLocalizedText, getLocalizedText } from '@/lib/localization';
+import { ui } from '../_components/AdminUi';
 
 function normalizeExperience(item = {}) {
   return {
@@ -51,9 +52,9 @@ export default function ExperienceEditor({ initial }) {
   return (
     <>
       {editData ? (
-        <div className="adm-card">
-          <div className="adm-card-title"><i className="fas fa-pen" /> {editData._id === 'new' ? 'Tambah' : 'Edit'} Experience</div>
-          <div className="adm-form">
+        <div className={ui.card}>
+          <div className={ui.cardTitle}><i className="fas fa-pen" /> {editData._id === 'new' ? 'Tambah' : 'Edit'} Experience</div>
+          <div className={ui.form}>
             <LocalizedTextField
               label="Judul / Posisi"
               value={editData.title}
@@ -70,60 +71,61 @@ export default function ExperienceEditor({ initial }) {
               onChange={(value) => setEditData((d) => ({ ...d, desc: value }))}
               multiline
             />
-            <div className="adm-field">
-              <label className="adm-label">Link Sertifikat</label>
+            <div className={ui.field}>
+              <label className={ui.label}>Link Sertifikat</label>
               <input
-                className="adm-input"
+                className={ui.input}
                 value={editData.certificateUrl || ''}
                 onChange={(e) => setEditData((d) => ({ ...d, certificateUrl: e.target.value }))}
                 placeholder="https://..."
               />
             </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button className="adm-btn adm-btn-ghost" onClick={() => setEditData(null)}>Batal</button>
-              <button className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
+            <div className={ui.saveRow}>
+              <button className={`${ui.btn} ${ui.btnGhost}`} onClick={() => setEditData(null)}>Batal</button>
+              <button className={`${ui.btn} ${ui.btnPrimary}`} onClick={save} disabled={saving}>
                 <i className="fas fa-save" />{saving ? 'Menyimpan...' : 'Simpan'}
               </button>
             </div>
           </div>
         </div>
       ) : (
-        <div className="adm-card">
-          <div className="adm-card-title"><i className="fas fa-briefcase" /> Experience</div>
-          <table className="adm-table">
-            <thead><tr><th>Judul</th><th>Periode</th><th>Sertifikat</th><th>Aksi</th></tr></thead>
+        <div className={ui.card}>
+          <div className={ui.cardTitle}><i className="fas fa-briefcase" /> Experience</div>
+          <div className={ui.tableWrap}>
+          <table className={ui.table}>
+            <thead><tr><th className={ui.th}>Judul</th><th className={ui.th}>Periode</th><th className={ui.th}>Sertifikat</th><th className={ui.th}>Aksi</th></tr></thead>
             <tbody>
               {items.map((item) => (
                 <tr key={item._id || item.title}>
-                  <td>{getLocalizedText(item.title, 'id', '')}</td>
-                  <td style={{ color: '#F59E0B', whiteSpace: 'nowrap' }}>{getLocalizedText(item.date, 'id', '')}</td>
-                  <td>
+                  <td className={ui.td}>{getLocalizedText(item.title, 'id', '')}</td>
+                  <td className={`${ui.td} whitespace-nowrap text-cyan-300`}>{getLocalizedText(item.date, 'id', '')}</td>
+                  <td className={ui.td}>
                     {item.certificateUrl ? (
                       <a
                         href={item.certificateUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="adm-btn adm-btn-ghost"
-                        style={{ display: 'inline-flex' }}
+                        className={`${ui.btn} ${ui.btnGhost}`}
                       >
                         <i className="fas fa-eye" /> Preview
                       </a>
                     ) : (
-                      <span style={{ color: '#9C8A78', fontSize: '0.8rem' }}>-</span>
+                      <span className="text-sm text-[#A4886B]">-</span>
                     )}
                   </td>
-                  <td>
-                    <div className="adm-actions">
-                      <button className="adm-btn adm-btn-ghost" onClick={() => setEditData({ ...item })}><i className="fas fa-pen" /></button>
-                      {item._id && <button className="adm-btn adm-btn-danger" onClick={() => del(item._id)}><i className="fas fa-trash" /></button>}
+                  <td className={ui.td}>
+                    <div className={ui.actions}>
+                      <button className={`${ui.btn} ${ui.btnGhost}`} onClick={() => setEditData({ ...item })}><i className="fas fa-pen" /></button>
+                      {item._id && <button className={`${ui.btn} ${ui.btnDanger}`} onClick={() => del(item._id)}><i className="fas fa-trash" /></button>}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div style={{ marginTop: 16 }}>
-            <button className="adm-btn adm-btn-ghost"
+          </div>
+          <div className="mt-4">
+            <button className={`${ui.btn} ${ui.btnGhost}`}
               onClick={() => setEditData({ _id: 'new', title: '', date: '', desc: '', certificateUrl: '' })}>
               <i className="fas fa-plus" /> Tambah Experience
             </button>

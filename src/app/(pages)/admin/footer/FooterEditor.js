@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
 import { normalizeLocalizedText } from '@/lib/localization';
+import { ui } from '../_components/AdminUi';
 
 export default function FooterEditor({ initial }) {
   const [data, setData] = useState(() => ({
@@ -27,28 +28,28 @@ export default function FooterEditor({ initial }) {
 
   return (
     <>
-      <div className="adm-card">
-        <div className="adm-card-title"><i className="fas fa-shoe-prints" /> Footer</div>
-        <div className="adm-form">
-          <div className="adm-field">
-            <label className="adm-label">GitHub URL</label>
-            <input className="adm-input" value={data.github || ''} onChange={(e) => set('github', e.target.value)} />
+      <div className={ui.card}>
+        <div className={ui.cardTitle}><i className="fas fa-shoe-prints" /> Footer</div>
+        <div className={ui.form}>
+          <div className={ui.field}>
+            <label className={ui.label}>GitHub URL</label>
+            <input className={ui.input} value={data.github || ''} onChange={(e) => set('github', e.target.value)} />
           </div>
-          <div className="adm-field">
-            <label className="adm-label">LinkedIn URL</label>
-            <input className="adm-input" value={data.linkedin || ''} onChange={(e) => set('linkedin', e.target.value)} />
+          <div className={ui.field}>
+            <label className={ui.label}>LinkedIn URL</label>
+            <input className={ui.input} value={data.linkedin || ''} onChange={(e) => set('linkedin', e.target.value)} />
           </div>
-          <div className="adm-field">
-            <label className="adm-label">Instagram URL</label>
-            <input className="adm-input" value={data.instagram || ''} onChange={(e) => set('instagram', e.target.value)} />
+          <div className={ui.field}>
+            <label className={ui.label}>Instagram URL</label>
+            <input className={ui.input} value={data.instagram || ''} onChange={(e) => set('instagram', e.target.value)} />
           </div>
           <LocalizedTextField
             label="Teks Copyright"
             value={data.copyright}
             onChange={(value) => set('copyright', value)}
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button className="adm-btn adm-btn-primary" onClick={save} disabled={saving}>
+          <div className={ui.saveRow}>
+            <button className={`${ui.btn} ${ui.btnPrimary}`} onClick={save} disabled={saving}>
               <i className="fas fa-save" />{saving ? 'Menyimpan...' : 'Simpan'}
             </button>
           </div>
