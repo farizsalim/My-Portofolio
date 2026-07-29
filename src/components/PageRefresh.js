@@ -7,8 +7,12 @@ export default function PageRefresh() {
   const router = useRouter();
 
   useEffect(() => {
-    const handlePageShow = () => {
-      // Refresh data ketika user kembali ke halaman (browser back/forward)
+    const handlePageShow = (event) => {
+      // Jika halaman dipulihkan dari bfcache (Back/Forward),
+      // jangan paksa refresh agar konten lama tetap tampil stabil.
+      if (event.persisted) return;
+
+      // Untuk navigasi normal, refresh tetap dipakai agar data terbaru masuk.
       router.refresh();
     };
 

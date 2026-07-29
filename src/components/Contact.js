@@ -14,14 +14,16 @@ export default function Contact({ data = {} }) {
   } = data;
 
   const handleWhatsApp = () => {
-    if (whatsapp) {
-      window.open(`https://wa.me/${whatsapp.replace(/\D/g, '')}`, '_blank');
+    const waNumber = whatsapp.replace(/\D/g, '');
+    if (waNumber) {
+      window.open(`https://wa.me/${waNumber}`, '_blank');
     }
   };
 
   const handleEmail = () => {
-    if (email) {
-      window.location.href = `mailto:${email}`;
+    const resolvedEmail = String(email || '').replace(/^mailto:/i, '').trim();
+    if (resolvedEmail) {
+      window.location.href = `mailto:${resolvedEmail}`;
     }
   };
 
@@ -49,9 +51,16 @@ export default function Contact({ data = {} }) {
             <button 
               className="contact-btn contact-btn-primary"
               onClick={handleWhatsApp}
-              disabled={!whatsapp}
+              disabled={!whatsapp?.trim()}
             >
-              <i className="fas fa-envelope" /> {copy.contact.submit}
+              <i className="fab fa-whatsapp" /> WhatsApp
+            </button>
+            <button
+              className="contact-btn"
+              onClick={handleEmail}
+              disabled={!email?.trim()}
+            >
+              <i className="fas fa-envelope" /> Email
             </button>
             <button 
               className="contact-btn"

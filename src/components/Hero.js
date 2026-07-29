@@ -17,16 +17,36 @@ function scrollToSection(event, href) {
 
 export default function Hero({ data = {}, photoUrl = '' }) {
   const [livePhotoUrl, setLivePhotoUrl] = useState(photoUrl || '');
-  const { badge, name, tagline, description, stats = [] } = data;
+  const { name, tagline, description, roleDev, roleOps, heroPills = [], stats = [] } = data;
   const lang = useLandingLanguageStore((state) => state.lang);
   const copy = getLandingCopy(lang);
-  const heroName = getLocalizedText(name, lang, '');
-  const heroTagline = getLocalizedText(tagline, lang, '');
-  const heroDescription = getLocalizedText(description, lang, '');
+  const sanitizeText = (text) => {
+    const value = String(text || '').trim();
+    return value.toLowerCase() === 'test' ? '' : value;
+  };
+
+  const heroName = sanitizeText(getLocalizedText(name, lang, ''));
+  const heroTagline = sanitizeText(getLocalizedText(tagline, lang, ''));
+  const heroDescription = sanitizeText(getLocalizedText(description, lang, ''));
+  const heroRoleDev = sanitizeText(getLocalizedText(roleDev, lang, copy.hero.roleDev));
+  const heroRoleOps = sanitizeText(getLocalizedText(roleOps, lang, copy.hero.roleOps));
+
+  const resolvedHeroPills = (heroPills || [])
+    .map((pill, index) => ({
+      icon: pill?.icon || (index === 0 ? 'fas fa-code' : index === 1 ? 'fas fa-server' : 'fas fa-circle'),
+      label: sanitizeText(getLocalizedText(pill?.label, lang, '')),
+    }))
+    .filter((pill) => pill.label?.trim());
+  const fallbackHeroPills = [
+    { icon: 'fas fa-code', label: heroRoleDev },
+    { icon: 'fas fa-server', label: heroRoleOps },
+  ].filter((pill) => pill.label?.trim());
+  const pillsToShow = resolvedHeroPills.length > 0 ? resolvedHeroPills : fallbackHeroPills;
   const heroStats = (stats || []).map((stat) => ({
     ...stat,
-    label: getLocalizedText(stat?.label, lang, ''),
-  }));
+    value: sanitizeText(stat?.value || ''),
+    label: sanitizeText(getLocalizedText(stat?.label, lang, '')),
+  })).filter((stat) => stat.value || stat.label);
 
   useEffect(() => {
     setLivePhotoUrl(photoUrl || '');
@@ -82,15 +102,12 @@ export default function Hero({ data = {}, photoUrl = '' }) {
       <div className="mx-auto grid w-full max-w-7xl items-start gap-6 px-5 sm:gap-8 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:items-center lg:gap-14 lg:px-10">
         <div data-aos="fade-right" data-aos-duration="800" className="min-w-0 text-center lg:text-left">
           <div className="hero-role-pills" aria-label="Fokus utama">
-            <span><i className="fas fa-code" /> {copy.hero.roleDev}</span>
-            <span><i className="fas fa-server" /> {copy.hero.roleOps}</span>
+            {pillsToShow.map((pill, index) => (
+              <span key={`${pill.icon}-${index}`}>
+                <i className={pill.icon} /> {pill.label}
+              </span>
+            ))}
           </div>
-
-          {badge && (
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-200 sm:mb-5 sm:px-4 sm:py-2 sm:text-xs">
-              <i className="fas fa-bolt" />{' '}{badge}
-            </div>
-          )}
 
           <h1 className="mx-auto max-w-[14ch] text-[1.95rem] font-bold leading-[1.08] tracking-[-0.03em] text-[#FFF8ED] sm:max-w-[12ch] sm:text-[2.55rem] lg:mx-0 lg:max-w-[13ch] lg:text-[3.9rem]">
             {heroName && <><span className="gradient-text">{heroName}</span><br /></>}

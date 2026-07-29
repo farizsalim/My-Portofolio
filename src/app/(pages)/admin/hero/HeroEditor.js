@@ -3,22 +3,65 @@
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
+import IconClassPicker from '../_components/IconClassPicker';
 import { normalizeLocalizedText } from '@/lib/localization';
 import { ui } from '../_components/AdminUi';
 
 function normalizeStat(stat = {}) {
   return {
-    value: stat.value || '',
-    label: normalizeLocalizedText(stat.label, ''),
+    value: sanitizePlainText(stat.value || ''),
+    label: sanitizeLocalizedText(normalizeLocalizedText(stat.label, '')),
   };
 }
 
+function normalizeHeroPill(pill = {}) {
+  return {
+    icon: pill.icon || 'fas fa-code',
+    label: sanitizeLocalizedText(normalizeLocalizedText(pill.label, '')),
+  };
+}
+
+function sanitizePlainText(value) {
+  const text = String(value || '').trim();
+  return text.toLowerCase() === 'test' ? '' : text;
+}
+
+function sanitizeLocalizedText(value) {
+  const normalized = normalizeLocalizedText(value, '');
+  return {
+    id: sanitizePlainText(normalized.id),
+    en: sanitizePlainText(normalized.en),
+  };
+}
+
+function hasLocalizedValue(value) {
+  return Boolean(value?.id?.trim() || value?.en?.trim());
+}
+
+function isPlaceholderTest(value) {
+  const idText = value?.id?.trim().toLowerCase();
+  const enText = value?.en?.trim().toLowerCase();
+  return idText === 'test' || enText === 'test';
+}
+
 export default function HeroEditor({ initial }) {
+  const legacyPills = [
+    { icon: 'fas fa-code', label: normalizeLocalizedText(initial?.roleDev, '') },
+    { icon: 'fas fa-server', label: normalizeLocalizedText(initial?.roleOps, '') },
+  ].filter((pill) => hasLocalizedValue(pill.label));
+
+  const sourcePills =
+    Array.isArray(initial?.heroPills) && initial.heroPills.length > 0
+      ? initial.heroPills
+      : legacyPills;
+
   const [data, setData] = useState(() => ({
-    badge: initial?.badge || '',
-    name: normalizeLocalizedText(initial?.name, ''),
-    tagline: normalizeLocalizedText(initial?.tagline, ''),
-    description: normalizeLocalizedText(initial?.description, ''),
+    name: sanitizeLocalizedText(normalizeLocalizedText(initial?.name, '')),
+    tagline: sanitizeLocalizedText(normalizeLocalizedText(initial?.tagline, '')),
+    description: sanitizeLocalizedText(normalizeLocalizedText(initial?.description, '')),
+    heroPills: sourcePills
+      .map(normalizeHeroPill)
+      .filter((pill) => hasLocalizedValue(pill.label) && !isPlaceholderTest(pill.label)),
     stats: (initial?.stats || []).map(normalizeStat),
   }));
   const [saving, setSaving] = useState(false);
@@ -32,17 +75,37 @@ export default function HeroEditor({ initial }) {
   };
   const addStat = () => setData((d) => ({ ...d, stats: [...(d.stats || []), { value: '', label: { id: '', en: '' } }] }));
   const removeStat = (i) => setData((d) => ({ ...d, stats: d.stats.filter((_, idx) => idx !== i) }));
+  const setPill = (i, key, val) => {
+    const heroPills = [...(data.heroPills || [])];
+    heroPills[i] = { ...heroPills[i], [key]: val };
+    setData((d) => ({ ...d, heroPills }));
+  };
+  const addPill = () => setData((d) => ({
+    ...d,
+    heroPills: [...(d.heroPills || []), { icon: 'fas fa-code', label: { id: '', en: '' } }],
+  }));
+  const removePill = (i) => setData((d) => ({
+    ...d,
+    heroPills: (d.heroPills || []).filter((_, idx) => idx !== i),
+  }));
 
   const save = async () => {
     setSaving(true);
     const payload = {
-      badge: data.badge || '',
-      name: normalizeLocalizedText(data.name, ''),
-      tagline: normalizeLocalizedText(data.tagline, ''),
-      description: normalizeLocalizedText(data.description, ''),
+      name: sanitizeLocalizedText(data.name),
+      tagline: sanitizeLocalizedText(data.tagline),
+      description: sanitizeLocalizedText(data.description),
+      roleDev: sanitizeLocalizedText(data.heroPills?.[0]?.label),
+      roleOps: sanitizeLocalizedText(data.heroPills?.[1]?.label),
+      heroPills: (data.heroPills || [])
+        .map((pill) => ({
+          icon: pill?.icon || 'fas fa-code',
+          label: sanitizeLocalizedText(pill?.label),
+        }))
+        .filter((pill) => hasLocalizedValue(pill.label) && !isPlaceholderTest(pill.label)),
       stats: (data.stats || []).map((stat) => ({
-        value: stat?.value || '',
-        label: normalizeLocalizedText(stat?.label, ''),
+        value: sanitizePlainText(stat?.value || ''),
+        label: sanitizeLocalizedText(stat?.label),
       })),
     };
 
@@ -69,12 +132,6 @@ export default function HeroEditor({ initial }) {
       <div className={ui.card}>
         <div className={ui.cardTitle}><i className="fas fa-star" /> Hero Section</div>
         <div className={ui.form}>
-          <div className={ui.row}>
-            <div className={ui.field}>
-              <label className={ui.label}>Badge Text</label>
-              <input className={ui.input} value={data.badge || ''} onChange={(e) => set('badge', e.target.value)} />
-            </div>
-          </div>
           <LocalizedTextField
             label="Nama"
             value={data.name}
@@ -91,6 +148,33 @@ export default function HeroEditor({ initial }) {
             onChange={(value) => set('description', value)}
             multiline
           />
+          <div className={ui.sectionTitle}><i className="fas fa-tags" /> Hero Pills</div>
+          {(data.heroPills || []).map((pill, index) => (
+            <div key={index} className="grid items-end gap-3 rounded-xl border border-[#2B3242] bg-[#111827] p-3 lg:grid-cols-[1fr_1fr_auto]">
+              <IconClassPicker
+                label="Icon"
+                value={pill.icon || ''}
+                onChange={(value) => setPill(index, 'icon', value)}
+              />
+              <LocalizedTextField
+                label={`Label Pill ${index + 1}`}
+                value={pill.label}
+                onChange={(value) => setPill(index, 'label', value)}
+                placeholderId="Full Stack Developer"
+                placeholderEn="Full Stack Developer"
+              />
+              <button
+                type="button"
+                className={`${ui.btn} ${ui.btnDanger} self-end`}
+                onClick={() => removePill(index)}
+              >
+                <i className="fas fa-trash" />
+              </button>
+            </div>
+          ))}
+          <button type="button" className={`${ui.btn} ${ui.btnGhost} w-fit`} onClick={addPill}>
+            <i className="fas fa-plus" /> Tambah Pill
+          </button>
           <div className={ui.sectionTitle}><i className="fas fa-chart-bar" /> Stats</div>
           {(data.stats || []).map((s, i) => (
             <div key={i} className="grid items-end gap-3 lg:grid-cols-[1fr_1fr_auto]">

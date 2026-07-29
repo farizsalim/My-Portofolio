@@ -9,6 +9,11 @@ import useLandingLanguageStore from '@/stores/useLandingLanguageStore';
 import { getLandingCopy } from '@/lib/siteCopy';
 import { getLocalizedText } from '@/lib/localization';
 
+const externalLinkProps = {
+  target: '_blank',
+  rel: 'noreferrer noopener',
+};
+
 export default function Projects({ data }) {
   const projects = data || [];
   const lang = useLandingLanguageStore((state) => state.lang);
@@ -40,21 +45,44 @@ export default function Projects({ data }) {
               {projects.map(({ imageUrl, title, desc, tags, repo, demo, demoLabel }, i) => (
                 <SwiperSlide key={i}>
                   <div className="project-card">
-                    <div className="project-img">
-                      {imageUrl ? (
-                        <img
-                          src={imageUrl}
-                          alt={getLocalizedText(title, lang, '') || 'Project image'}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : (
-                        <div className="project-img-placeholder">
-                          <i className="fas fa-image" />
-                          <span>{copy.projects.imageUnavailable}</span>
-                        </div>
-                      )}
-                    </div>
+                    {demo && demo !== '#' ? (
+                      <a
+                        href={demo}
+                        className="project-img project-img-link"
+                        aria-label={`${getLocalizedText(demoLabel, lang, '') || copy.projects.demo}: ${getLocalizedText(title, lang, '') || 'Project'}`}
+                        {...externalLinkProps}
+                      >
+                        {imageUrl ? (
+                          <img
+                            src={imageUrl}
+                            alt={getLocalizedText(title, lang, '') || 'Project image'}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : (
+                          <div className="project-img-placeholder">
+                            <i className="fas fa-image" />
+                            <span>{copy.projects.imageUnavailable}</span>
+                          </div>
+                        )}
+                      </a>
+                    ) : (
+                      <div className="project-img">
+                        {imageUrl ? (
+                          <img
+                            src={imageUrl}
+                            alt={getLocalizedText(title, lang, '') || 'Project image'}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : (
+                          <div className="project-img-placeholder">
+                            <i className="fas fa-image" />
+                            <span>{copy.projects.imageUnavailable}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     <div className="project-info">
                       <h3>{getLocalizedText(title, lang, '')}</h3>
                       <p>{getLocalizedText(desc, lang, '')}</p>
@@ -64,10 +92,10 @@ export default function Projects({ data }) {
                         ))}
                       </div>
                       <div className="project-links">
-                        <a href={repo}>
+                        <a href={repo} {...externalLinkProps}>
                           <i className="fab fa-github" />{' '}{copy.projects.repo}
                         </a>
-                        <a href={demo}>
+                        <a href={demo} {...externalLinkProps}>
                           <i className="fas fa-external-link-alt" />{' '}{getLocalizedText(demoLabel, lang, '') || copy.projects.demo}
                         </a>
                       </div>

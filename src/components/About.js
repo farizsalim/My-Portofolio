@@ -57,8 +57,13 @@ function OptimizedAboutImage({ src, alt, className, sizes, width, height, priori
 
 export default function About({ data = {} }) {
   const [aboutData, setAboutData] = useState(data || {});
+  const [expandedCards, setExpandedCards] = useState({});
   const lang = useLandingLanguageStore((state) => state.lang);
   const copy = getLandingCopy(lang);
+
+  const toggleCardExpand = (index) => {
+    setExpandedCards((current) => ({ ...current, [index]: !current[index] }));
+  };
 
   useEffect(() => {
     setAboutData(data || {});
@@ -153,7 +158,7 @@ export default function About({ data = {} }) {
           {/* Company Logo Grid */}
           <div className="gallery-grid" data-aos="fade-left">
             {gallery.map((item, i) => (
-              <div className="gallery-item" key={i}>
+              <div className={`gallery-item ${expandedCards[i] ? 'is-expanded' : ''}`} key={i}>
                 <div className={`gallery-img ${item.imageUrl ? 'gallery-img-logo' : ''}`}>
                   {item.imageUrl ? (
                     <OptimizedAboutImage
@@ -171,8 +176,27 @@ export default function About({ data = {} }) {
                     </div>
                   )}
                 </div>
-                <div className="gallery-company-name">{getLocalizedText(item.label, lang, '')}</div>
-                <div className="gallery-caption">{getLocalizedText(item.caption, lang, '')}</div>
+                {(() => {
+                  const labelText = getLocalizedText(item.label, lang, '');
+                  const captionText = getLocalizedText(item.caption, lang, '');
+                  const shouldShowToggle = labelText.length > 64 || captionText.length > 120;
+
+                  return (
+                    <>
+                      <div className="gallery-company-name">{labelText}</div>
+                      <div className="gallery-caption">{captionText}</div>
+                      {shouldShowToggle ? (
+                        <button
+                          type="button"
+                          className="gallery-readmore"
+                          onClick={() => toggleCardExpand(i)}
+                        >
+                          {expandedCards[i] ? 'Read less' : 'Read more'}
+                        </button>
+                      ) : null}
+                    </>
+                  );
+                })()}
               </div>
             ))}
           </div>

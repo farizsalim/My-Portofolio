@@ -11,7 +11,7 @@ const routeMeta = {
   },
   '/admin/hero': {
     title: 'Hero',
-    description: 'Edit headline utama, badge, deskripsi, dan stat hero section.',
+    description: 'Edit headline utama, deskripsi, hero pills, dan stat hero section.',
     icon: 'fas fa-house',
   },
   '/admin/about': {

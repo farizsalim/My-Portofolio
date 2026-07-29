@@ -11,7 +11,7 @@ export default async function HeroPage() {
       <AdminPageIntro
         eyebrow="Landing Page"
         title="Edit Hero"
-        description="Kelola headline utama, badge, deskripsi, dan angka highlight yang muncul pertama kali."
+        description="Kelola headline utama, deskripsi, hero pills, dan angka highlight yang muncul pertama kali."
       />
       <HeroEditor initial={hero} />
     </div>

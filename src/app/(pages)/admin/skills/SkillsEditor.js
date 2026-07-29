@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
+import IconClassPicker from '../_components/IconClassPicker';
 import { normalizeLocalizedText, getLocalizedText } from '@/lib/localization';
 import { ui } from '../_components/AdminUi';
 
@@ -121,14 +122,11 @@ export default function SkillsEditor({ initial }) {
 
           <div className={ui.form}>
             <div className={ui.row}>
-              <div className={ui.field}>
-                <label className={ui.label}>Icon Class (FA)</label>
-                <input
-                  className={ui.input}
-                  value={editData.icon}
-                  onChange={(event) => setField('icon', event.target.value)}
-                />
-              </div>
+              <IconClassPicker
+                label="Icon Kategori"
+                value={editData.icon || ''}
+                onChange={(value) => setField('icon', value)}
+              />
             </div>
 
             <LocalizedTextField
@@ -149,14 +147,11 @@ export default function SkillsEditor({ initial }) {
 
             {(editData.items || []).map((item, index) => (
               <div key={index} className="grid items-end gap-3 xl:grid-cols-[1fr_1fr_1fr_auto]">
-                <div className={ui.field}>
-                  <label className={ui.label}>Icon</label>
-                  <input
-                    className={ui.input}
-                    value={item.icon}
-                    onChange={(event) => setItem(index, 'icon', event.target.value)}
-                  />
-                </div>
+                <IconClassPicker
+                  label="Icon"
+                  value={item.icon || ''}
+                  onChange={(value) => setItem(index, 'icon', value)}
+                />
                 <LocalizedTextField
                   label="Nama"
                   value={item.name}

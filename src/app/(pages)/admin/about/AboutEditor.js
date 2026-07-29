@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useToast } from '../_components/Toast';
 import LocalizedTextField from '../_components/LocalizedTextField';
+import IconClassPicker from '../_components/IconClassPicker';
 import { normalizeLocalizedText } from '@/lib/localization';
 import { ui } from '../_components/AdminUi';
 
@@ -165,10 +166,11 @@ export default function AboutEditor({ initial }) {
         <div className={ui.form}>
           {(data.gallery || []).map((g, i) => (
             <div key={i} className="rounded-xl border border-[#2B3242] bg-[#111827] p-4">
-              <div className={ui.field}>
-                <label className={ui.label}>Icon Fallback</label>
-                <input className={ui.input} value={g.icon} onChange={(e) => setGallery(i, 'icon', e.target.value)} />
-              </div>
+              <IconClassPicker
+                label="Icon Fallback"
+                value={g.icon || ''}
+                onChange={(value) => setGallery(i, 'icon', value)}
+              />
               <LocalizedTextField
                 label="Nama Perusahaan / Organisasi"
                 value={g.label}

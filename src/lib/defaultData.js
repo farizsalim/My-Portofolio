@@ -5,6 +5,9 @@ export const defaultHero = {
   name: { id: '', en: '' },
   tagline: { id: '', en: '' },
   description: { id: '', en: '' },
+  roleDev: { id: '', en: '' },
+  roleOps: { id: '', en: '' },
+  heroPills: [],
   stats: [],
 };
 
