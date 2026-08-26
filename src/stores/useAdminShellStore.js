@@ -14,7 +14,18 @@ const useAdminShellStore = create(
     }),
     {
       name: 'admin-shell-ui',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => {
+        // Only use localStorage on client-side
+        if (typeof window !== 'undefined') {
+          return localStorage;
+        }
+        // Fallback for server-side (e.g., during build)
+        return {
+          getItem: () => null,
+          setItem: () => {},
+          removeItem: () => {},
+        };
+      }),
       partialize: (state) => ({ isCollapsed: state.isCollapsed }),
     }
   )

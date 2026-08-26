@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 const useLandingLanguageStore = create(
   persist(
@@ -12,6 +12,18 @@ const useLandingLanguageStore = create(
     }),
     {
       name: 'landing-language',
+      storage: createJSONStorage(() => {
+        // Only use localStorage on client-side
+        if (typeof window !== 'undefined') {
+          return localStorage;
+        }
+        // Fallback for server-side (e.g., during build)
+        return {
+          getItem: () => null,
+          setItem: () => {},
+          removeItem: () => {},
+        };
+      }),
       partialize: (state) => ({ lang: state.lang }),
     }
   )

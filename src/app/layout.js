@@ -3,6 +3,8 @@ import "./globals.css";
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import NextAuthProvider from "@/components/NextAuthProvider";
 
+export const dynamic = 'force-dynamic';
+
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
 const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-plus-jakarta" });
