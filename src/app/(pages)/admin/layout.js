@@ -2,6 +2,7 @@ import AdminShell from './_components/AdminShell';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 
+export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Admin Panel – Portfolio' };
 
 export default async function AdminLayout({ children }) {
