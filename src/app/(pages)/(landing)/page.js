@@ -9,6 +9,7 @@ import ProjectsNoSSR from '@/components/ProjectsNoSSR';
 import Experience from '@/components/Experience';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import ChatWidget from '@/components/ChatWidget';
 import { getPortfolioData } from '@/lib/portfolio';
 
 export const dynamic = 'force-dynamic';
@@ -94,6 +95,7 @@ export default async function Home() {
         <Contact data={contact} />
       </main>
       <Footer data={footer} />
+      <ChatWidget />
     </div>
   );
 }
