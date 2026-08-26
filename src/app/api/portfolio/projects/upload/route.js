@@ -8,7 +8,7 @@ import { authOptions } from '@/lib/auth';
 
 export const runtime = 'nodejs';
 
-const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads', 'projects');
+const UPLOAD_DIR = path.join(process.cwd(), 'storage', 'uploads', 'projects');
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 
 export async function POST(req) {
@@ -50,7 +50,7 @@ export async function POST(req) {
     await writeFile(filePath, outputBuffer);
 
     return NextResponse.json({
-      url: `/uploads/projects/${fileName}`,
+      url: `/api/uploads/projects/${fileName}`,
       size: outputBuffer.length,
     });
   } catch (error) {

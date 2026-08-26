@@ -111,7 +111,7 @@ export default function ProjectsEditor({ initial }) {
                 className={ui.input}
                 value={editData.imageUrl || ''}
                 onChange={(e) => setEditData((d) => ({ ...d, imageUrl: e.target.value }))}
-                placeholder="/uploads/...webp atau URL gambar"
+                placeholder="/api/uploads/projects/project-...webp atau URL gambar"
               />
               <div className="mt-2 flex flex-wrap items-center gap-2.5">
                 <label className={`${ui.btn} ${ui.btnGhost} ${uploadingImage ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
